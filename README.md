@@ -7,7 +7,12 @@ portefeuille la suit ensuite dans une liste filtrable et un Kanban.
 
 ## Fonctions
 
-- **Proposer une idée** : titre, description et domaine. La fiche est créée dans Airtable avec le
+- **Assistant de dépôt** : le porteur décrit son idée à un chatbot (OpenAI, appelé côté serveur) qui pose
+  4 à 6 questions (problème, objectif, données, bénéficiaires, gain, domaine), signale un cas proche
+  parmi les titres du Backlog, puis affiche un récapitulatif à valider ou corriger. « Créer la fiche »
+  remplit aussi `objectif`, `donnees_concernees` et `beneficiaires`. Sans `OPENAI_API_KEY`, la page
+  bascule sur le formulaire. Limites : 14 messages par conversation, 1 500 caractères par message.
+- **Formulaire classique** (`/idees/nouvelle?mode=formulaire`) : titre, description et domaine. La fiche est créée dans Airtable avec le
   prochain ID libre (`CU-031`…), le statut `Idée` et le traitement `À traiter`.
 - **Qualification IA (optionnelle)** : après la création, l’app appelle le webhook n8n
   `radar-softr-idee` avec le même message que Softr (`record_id`, `titre`, `description`, `domaine`).

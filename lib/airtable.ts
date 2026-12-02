@@ -107,6 +107,9 @@ export type NouvelleFiche = {
   titre: string;
   description: string;
   domaine: string;
+  objectif?: string;
+  donnees_concernees?: string;
+  beneficiaires?: string;
 };
 
 export async function creerFiche(input: NouvelleFiche): Promise<Fiche> {
@@ -120,6 +123,9 @@ export async function creerFiche(input: NouvelleFiche): Promise<Fiche> {
         titre: input.titre,
         description: input.description,
         domaine: input.domaine,
+        objectif: input.objectif || undefined,
+        donnees_concernees: input.donnees_concernees || undefined,
+        beneficiaires: input.beneficiaires || undefined,
         statut: "Idée",
         traitement: "À traiter",
       },

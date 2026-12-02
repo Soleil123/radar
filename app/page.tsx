@@ -100,7 +100,7 @@ export default async function Accueil() {
         <p className="eyebrow">{stats ? "02" : "01"} / Fonctionnement</p>
         <h2>Le trajet d’une idée</h2>
         <ol className="flow">
-          <li><strong>Formulaire</strong><span>Le porteur saisit le titre, la description et le domaine.</span></li>
+          <li><strong>Assistant</strong><span>Le porteur décrit son idée ; l’assistant affine le besoin et propose une fiche à valider.</span></li>
           <li><strong>Airtable</strong><span>La fiche est créée dans le Backlog (statut Idée, À traiter).</span></li>
           <li><strong>n8n</strong><span>Le webhook reçoit l’ID de la fiche et orchestre la qualification.</span></li>
           <li><strong>OpenAI + Supabase</strong><span>Structuration, recherche des voisins, pré-classement IA Act.</span></li>

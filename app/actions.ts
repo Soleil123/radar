@@ -14,6 +14,15 @@ import {
 } from "@/lib/airtable";
 import { STATUTS, DOMAINES, type Statut } from "@/lib/types";
 import { qualifier } from "@/lib/n8n";
+import {
+  assistantConfigure,
+  tourAssistant,
+  LIMITE_CARACTERES,
+  LIMITE_MESSAGES,
+  type FicheProposee,
+  type MessageChat,
+  type TourAssistant,
+} from "@/lib/assistant";
 
 function retour(path: string, kind: "ok" | "error" | "warn", message: string): never {
   const sep = path.includes("?") ? "&" : "?";
@@ -197,4 +206,61 @@ export async function importerAction(lignes: Record<string, string>[]): Promise<
   revalidatePath("/backlog");
   revalidatePath("/kanban");
   return { importees, ignorees };
+}
+
+/* ---------- Assistant de dépôt d'idée ---------- */
+
+
+export type ResultatChat = { ok: true; tour: TourAssistant } | { ok: false; message: string };
+
+/** Un tour de conversation : renvoie la prochaine question ou la fiche récapitulative. */
+export async function chatAction(messages: MessageChat[]): Promise<ResultatChat> {
+  await requireUser();
+  if (!assistantConfigure()) return { ok: false, message: "L’assistant n’est pas encore configuré (clé OpenAI absente)." };
+  if (!Array.isArray(messages) || messages.length === 0) return { ok: false, message: "Conversation vide." };
+  const propres: MessageChat[] = messages
+    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+    .map((m) => ({ role: m.role, content: m.content.slice(0, LIMITE_CARACTERES) }));
+  const nbPorteur = propres.filter((m) => m.role === "user").length;
+  if (nbPorteur > LIMITE_MESSAGES)
+    return { ok: false, message: "La conversation est trop longue : créez la fiche ou recommencez." };
+  try {
+    const cas = (await listFiches()).filter((f) => f.id).map((f) => ({ id: f.id, titre: f.titre }));
+    return { ok: true, tour: await tourAssistant(propres, cas) };
+  } catch (e) {
+    return { ok: false, message: msg(e) };
+  }
+}
+
+/** Crée la fiche validée par le porteur, puis lance la qualification n8n. */
+export async function creerDepuisChatAction(fiche: FicheProposee) {
+  await requireUser();
+  const t = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
+  const titre = t(fiche?.titre, 200);
+  const gain = t(fiche?.gain_attendu, 1000);
+  const description = [t(fiche?.description, 4000), gain ? `Gain attendu : ${gain}` : ""].filter(Boolean).join("\n\n");
+  const domaine = t(fiche?.domaine, 60);
+  const erreur = valider(titre, description, domaine);
+  if (erreur) return { ok: false as const, message: erreur };
+
+  let creee;
+  try {
+    creee = await creerFiche({
+      titre,
+      description,
+      domaine,
+      objectif: t(fiche.objectif, 2000),
+      donnees_concernees: t(fiche.donnees_concernees, 2000),
+      beneficiaires: t(fiche.beneficiaires, 2000),
+    });
+  } catch (e) {
+    return { ok: false as const, message: `Fiche non enregistrée : ${msg(e)}` };
+  }
+  const q = await qualifier({ recId: creee.recId, titre, description, domaine });
+  revalidatePath("/backlog");
+  revalidatePath("/kanban");
+  const texte = q.ok
+    ? `Fiche ${creee.id} créée et qualifiée par l'IA.`
+    : `Fiche ${creee.id} créée (statut Idée, À traiter). ${q.message}`;
+  return { ok: true as const, url: `/fiches/${creee.recId}?${q.ok ? "ok" : "warn"}=${encodeURIComponent(texte)}` };
 }
