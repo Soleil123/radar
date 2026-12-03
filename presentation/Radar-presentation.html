@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar des cas d’usage IA · Présentation</title>
+<style>
+:root{
+  --paper:#f8f7f2;--surface:#fffefa;--ink:#192f38;--muted:#495e63;--line:#cdd8d3;
+  --accent:#075e55;--light:#ddf1e9;--mint:#a4dfc7;--mint2:#8fceb6;--warn:#8a3b12;--warnbg:#fbeee2;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0f1f26;color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+.deck{position:fixed;inset:0 0 60px 0;display:grid;place-items:center}
+.slide{position:absolute;width:1280px;height:720px;background:var(--paper);padding:64px 80px 70px;
+  display:none;flex-direction:column;overflow:hidden;transform-origin:center center;box-shadow:0 1.5rem 4rem #0007}
+.slide.active{display:flex}
+.slide.dark{background:var(--ink);color:#f2f7f5;
+  background-image:repeating-radial-gradient(circle at 100% 0,transparent 0 46px,#90cbbb14 47px 49px)}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:550;letter-spacing:-.035em;line-height:1.08;margin:0}
+h1{font-size:76px}
+h2{font-size:46px;margin-bottom:28px}
+h3{font-size:20px;margin:0 0 8px}
+p{margin:0 0 12px}
+.eyebrow{display:block;color:var(--accent);font-size:14px;font-weight:760;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+.dark .eyebrow{color:#b0ead3}
+.lead{font-size:26px;max-width:28em;color:var(--muted)}
+.dark .lead{color:#cfe3dc}
+.mark{display:inline-block;color:var(--ink);background:var(--mint);border-radius:50%;padding:4px 18px;font-family:Georgia,serif;font-size:34px;margin-bottom:28px}
+.grid{display:grid;gap:22px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+.card.hl{border-top:5px solid var(--accent)}
+.card p,.card li{font-size:17px;color:#2b434b}
+.card ul{margin:0;padding-left:20px}
+.dark .card{background:#ffffff0d;border-color:#ffffff26}
+.dark .card p,.dark .card li{color:#dbe9e4}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--light);color:var(--accent);margin-right:6px}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.big{font-family:Georgia,serif;font-size:54px;line-height:1;color:var(--accent);letter-spacing:-.03em}
+.foot{position:absolute;left:80px;right:80px;bottom:24px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.dark .foot{color:#9fbab1}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
+.step{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:56px 20px 20px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:16px;left:20px;width:32px;height:32px;border-radius:50%;
+  background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+.step p{font-size:16px;color:#2b434b}
+table{border-collapse:collapse;width:100%;font-size:17px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+td:first-child{font-weight:650;white-space:nowrap}
+.prd{display:grid;grid-template-columns:1fr 1fr;gap:10px 34px}
+.prd div{border-left:4px solid var(--mint2);padding:4px 0 4px 14px}
+.prd b{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.prd span{font-size:17px}
+svg text{font-family:system-ui,"Segoe UI",sans-serif}
+.nav{position:fixed;right:18px;bottom:8px;display:flex;gap:8px;align-items:center;color:#cfe3dc;font-size:14px;z-index:5}
+.nav button{min-width:44px;min-height:44px;border-radius:8px;border:1px solid #8fceb6;background:#192f38;color:#fff;font-size:18px;cursor:pointer}
+.nav button:focus-visible{outline:3px solid #f0a35e;outline-offset:2px}
+.progress{position:fixed;left:0;top:0;height:4px;background:var(--mint2);transition:width .2s;z-index:5}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){.progress{transition:none}}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{background:#fff}
+  .deck{position:static;display:block}
+  .slide{position:relative;display:flex!important;transform:none!important;box-shadow:none;page-break-after:always;break-after:page}
+  .nav,.progress{display:none}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<main class="deck" id="deck" aria-roledescription="présentation" aria-label="Radar des cas d’usage IA">
+
+<!-- 1 -->
+<section class="slide dark" aria-roledescription="diapositive" aria-label="1 sur 10">
+  <div style="margin:auto 0">
+    <span class="mark" aria-hidden="true">R</span>
+    <span class="eyebrow">Projet final · Le Wagon AI Product Builder · décembre 2026</span>
+    <h1>Radar des cas&nbsp;d’usage&nbsp;IA</h1>
+    <p class="lead" style="margin-top:22px">Une idée métier exprimée en conversation devient, en quelques minutes, une fiche qualifiée&nbsp;: PRD, mesure de valeur, doublons signalés, pré‑classement IA Act.</p>
+  </div>
+  <div class="foot"><span>Rémi Cornet</span><span>Données fictives uniquement</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide" aria-roledescription="diapositive" aria-label="2 sur 10">
+  <span class="eyebrow">Le problème</span>
+  <h2>Les idées IA arrivent en vrac, et leur tri coûte cher</h2>
+  <div class="grid g3">
+    <div class="card hl"><h3>Formulées librement</h3><p>Un mail, une réunion, un tableur&nbsp;: pas de problème explicite, pas de bénéficiaire, pas de critère de succès.</p></div>
+    <div class="card hl"><h3>Souvent en doublon</h3><p>Deux directions proposent la même chose sans le savoir&nbsp;; le pilote le découvre tard.</p></div>
+    <div class="card hl"><h3>Sans premier avis de risque</h3><p>Tarification, scoring, tri de CV&nbsp;: des cas potentiellement «&nbsp;haut risque&nbsp;» au sens de l’AI Act entrent sans signal.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:26px">
+    <div class="card"><h3>Porteur d’idée métier</h3><p>Veut déposer vite et savoir où en est son idée.</p></div>
+    <div class="card"><h3>Pilote du portefeuille IA</h3><p>Veut un backlog propre, comparable, priorisable et des risques signalés tôt.</p></div>
+  </div>
+  <div class="foot"><span>Radar des cas d’usage IA</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide" aria-roledescription="diapositive" aria-label="3 sur 10">
+  <span class="eyebrow">La solution · parcours cible</span>
+  <h2>Déposer en parlant, suivre sans relancer</h2>
+  <div class="steps">
+    <div class="step"><h3>Se connecter</h3><p>Compte personnel&nbsp;: chacun retrouve ses idées sur son tableau de bord.</p></div>
+    <div class="step"><h3>Converser</h3><p>Un assistant pose 6 à 8 questions pour affiner le besoin et signale un cas proche déjà au backlog.</p></div>
+    <div class="step"><h3>Valider la fiche</h3><p>PRD et mesure de valeur proposés, corrigeables, puis enregistrés dans le backlog.</p></div>
+    <div class="step"><h3>Qualifier &amp; suivre</h3><p>n8n cherche les doublons (RAG) et pré‑classe le risque IA Act&nbsp;; le porteur suit l’avancement.</p></div>
+  </div>
+  <div class="card" style="margin-top:28px;display:flex;gap:28px;align-items:center">
+    <div class="big">&lt;&nbsp;1&nbsp;min</div>
+    <p style="font-size:19px;margin:0">Promesse&nbsp;: une fois la conversation terminée, la fiche est créée et qualifiée en moins d’une minute. Le pilote arbitre ensuite statut et priorité.</p>
+  </div>
+  <div class="foot"><span>Radar des cas d’usage IA</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide" aria-roledescription="diapositive" aria-label="4 sur 10">
+  <span class="eyebrow">PRD · Product Requirement Document</span>
+  <h2>Le PRD du Radar</h2>
+  <div class="prd">
+    <div><b>Problème</b><span>Qualification manuelle lente, doublons, risques détectés tard.</span></div>
+    <div><b>Utilisateurs</b><span>Porteurs métier (dépôt) · pilote du portefeuille IA (arbitrage).</span></div>
+    <div><b>Contournement actuel</b><span>Mails et tableur partagé, relecture et recoupement à la main.</span></div>
+    <div><b>Pourquoi maintenant</b><span>Afflux d’idées IA générative et entrée en application de l’AI Act.</span></div>
+    <div><b>Hypothèse de valeur</b><span>Une fiche structurée au dépôt réduit le temps de tri et évite les projets en double.</span></div>
+    <div><b>Rôle de l’IA</b><span>Entretien, rédaction du PRD, recherche de similarité, pré‑classement du risque.</span></div>
+    <div><b>Risques</b><span>Classement IA Act erroné (indicatif, validé par la conformité) · hallucination des chiffres (marqués «&nbsp;à confirmer&nbsp;»).</span></div>
+    <div><b>Hors périmètre</b><span>Données réelles MNH, connexion aux outils internes, workflow de validation multi‑niveaux.</span></div>
+  </div>
+  <div class="foot"><span>Méthode : cours « AI Product Strategy »</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide" aria-roledescription="diapositive" aria-label="5 sur 10">
+  <span class="eyebrow">Mesure de la valeur</span>
+  <h2>Comment on saura que ça marche</h2>
+  <div class="card hl" style="margin-bottom:20px">
+    <span class="tag">North Star</span>
+    <p style="font-size:22px;margin:10px 0 0"><b>Nombre d’idées qualifiées et arbitrées par mois</b>, sans relance du porteur.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3>KPI produit</h3><ul>
+      <li>Délai dépôt → fiche qualifiée&nbsp;: cible &lt;&nbsp;1&nbsp;min</li>
+      <li>Fiches complètes au premier dépôt&nbsp;: cible ≥&nbsp;80&nbsp;%</li>
+      <li>Part des doublons repérés avant arbitrage</li></ul></div>
+    <div class="card"><h3>KPI IA</h3><ul>
+      <li>Doublons de test détectés&nbsp;: 2 sur 2, sans faux positif</li>
+      <li>Cas haut risque de test signalés&nbsp;: 100&nbsp;%</li>
+      <li>Latence p95 et coût par fiche suivis</li></ul></div>
+    <div class="card"><h3>Garde‑fou</h3><ul>
+      <li>Aucun classement IA Act présenté comme avis juridique</li>
+      <li>Aucune donnée réelle ni personnelle sensible transmise au modèle</li></ul></div>
+  </div>
+  <p style="margin-top:18px;font-size:14px;color:var(--muted)">Cibles fixées pour le MVP, à mesurer sur les 30 cas fictifs de test.</p>
+  <div class="foot"><span>Radar des cas d’usage IA</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide" aria-roledescription="diapositive" aria-label="6 sur 10">
+  <span class="eyebrow">Stack technique</span>
+  <h2>Des briques simples, chacune à sa place</h2>
+  <table>
+    <thead><tr><th scope="col">Brique</th><th scope="col">Rôle</th><th scope="col">Détail</th></tr></thead>
+    <tbody>
+      <tr><td>Next.js 16 · Vercel</td><td>Application web</td><td>App Router, Server Components et Server Actions&nbsp;; droits vérifiés côté serveur</td></tr>
+      <tr><td>Supabase Auth</td><td>Comptes et sessions</td><td>Connexion par e‑mail, rôle pilote via liste d’e‑mails admin</td></tr>
+      <tr><td>Airtable</td><td>Backlog</td><td>Fiches, PRD, mesure de valeur, porteur, statut, qualification</td></tr>
+      <tr><td>OpenAI</td><td>Assistant de dépôt</td><td>gpt‑4o‑mini, sortie JSON stricte (schéma PRD + valeur)</td></tr>
+      <tr><td>n8n</td><td>Qualification</td><td>Webhook sécurisé, embeddings, recherche de voisins, classement IA Act</td></tr>
+      <tr><td>Supabase pgvector</td><td>RAG anti‑doublons</td><td>Table <code>radar_index</code>, fonction <code>match_radar</code>, seuil 0,78</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Radar des cas d’usage IA</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide" aria-roledescription="diapositive" aria-label="7 sur 10">
+  <span class="eyebrow">System design</span>
+  <h2>Le chemin d’une idée</h2>
+  <svg viewBox="0 0 1120 470" width="1120" height="470" role="img" aria-labelledby="sdT sdD">
+    <title id="sdT">Architecture du Radar</title>
+    <desc id="sdD">Le navigateur appelle l’application Next.js sur Vercel, qui s’appuie sur Supabase Auth, OpenAI et Airtable, puis appelle le webhook n8n. n8n relit la fiche Airtable, calcule un embedding OpenAI, cherche les voisins dans Supabase pgvector, classe le risque IA Act avec OpenAI, met à jour Airtable et indexe la fiche.</desc>
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#495e63"/></marker></defs>
+    <g font-size="16" fill="#192f38">
+      <!-- user -->
+      <rect x="0" y="190" width="150" height="80" rx="10" fill="#fffefa" stroke="#cdd8d3"/>
+      <text x="75" y="225" text-anchor="middle" font-weight="700">Porteur</text><text x="75" y="248" text-anchor="middle" font-size="14" fill="#495e63">ou pilote</text>
+      <!-- app -->
+      <rect x="230" y="160" width="230" height="140" rx="12" fill="#192f38"/>
+      <text x="345" y="205" text-anchor="middle" fill="#fff" font-weight="700">App Next.js</text>
+      <text x="345" y="230" text-anchor="middle" fill="#b0ead3" font-size="14">Vercel</text>
+      <text x="345" y="262" text-anchor="middle" fill="#cfe3dc" font-size="13">pages · actions serveur</text>
+      <text x="345" y="280" text-anchor="middle" fill="#cfe3dc" font-size="13">contrôle des rôles</text>
+      <!-- auth / openai / airtable -->
+      <rect x="230" y="20" width="230" height="70" rx="10" fill="#ddf1e9" stroke="#8fceb6"/>
+      <text x="345" y="50" text-anchor="middle" font-weight="700">Supabase Auth</text><text x="345" y="72" text-anchor="middle" font-size="13" fill="#495e63">session, rôle</text>
+      <rect x="230" y="375" width="230" height="70" rx="10" fill="#ddf1e9" stroke="#8fceb6"/>
+      <text x="345" y="405" text-anchor="middle" font-weight="700">OpenAI · assistant</text><text x="345" y="427" text-anchor="middle" font-size="13" fill="#495e63">entretien → PRD + valeur (JSON)</text>
+      <rect x="560" y="190" width="170" height="80" rx="10" fill="#fffefa" stroke="#075e55" stroke-width="2"/>
+      <text x="645" y="225" text-anchor="middle" font-weight="700">Airtable</text><text x="645" y="248" text-anchor="middle" font-size="13" fill="#495e63">Backlog</text>
+      <!-- n8n -->
+      <rect x="820" y="20" width="300" height="430" rx="12" fill="#fffefa" stroke="#cdd8d3" stroke-dasharray="6 5"/>
+      <text x="970" y="52" text-anchor="middle" font-weight="700">n8n · qualification</text>
+      <g font-size="14">
+        <rect x="845" y="72" width="250" height="44" rx="8" fill="#ddf1e9"/><text x="970" y="99" text-anchor="middle">1 · Webhook (clé d’en‑tête)</text>
+        <rect x="845" y="130" width="250" height="44" rx="8" fill="#ddf1e9"/><text x="970" y="157" text-anchor="middle">2 · Relire la fiche Airtable</text>
+        <rect x="845" y="188" width="250" height="44" rx="8" fill="#ddf1e9"/><text x="970" y="215" text-anchor="middle">3 · Embedding OpenAI</text>
+        <rect x="845" y="246" width="250" height="44" rx="8" fill="#ddf1e9"/><text x="970" y="273" text-anchor="middle">4 · Voisins pgvector (≥ 0,78)</text>
+        <rect x="845" y="304" width="250" height="44" rx="8" fill="#ddf1e9"/><text x="970" y="331" text-anchor="middle">5 · Classement IA Act (LLM)</text>
+        <rect x="845" y="362" width="250" height="44" rx="8" fill="#ddf1e9"/><text x="970" y="389" text-anchor="middle">6 · Mise à jour + indexation</text>
+      </g>
+      <text x="970" y="436" text-anchor="middle" font-size="13" fill="#495e63">Supabase pgvector · radar_index</text>
+    </g>
+    <g stroke="#495e63" stroke-width="2" fill="none" marker-end="url(#ar)">
+      <path d="M150 230H226"/>
+      <path d="M345 160V94"/>
+      <path d="M345 300V371"/>
+      <path d="M460 230H556"/>
+      <path d="M460 190C620 120 720 95 841 94"/>
+      <path d="M845 368C780 330 740 290 734 262"/>
+    </g>
+    <g font-size="13" fill="#495e63">
+      <text x="500" y="222">fiche</text>
+      <text x="610" y="118">POST /radar-app-idee</text>
+      <text x="745" y="345">PATCH</text>
+    </g>
+  </svg>
+  <div class="foot"><span>Secrets côté serveur uniquement · aucune clé dans le navigateur</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide" aria-roledescription="diapositive" aria-label="8 sur 10">
+  <span class="eyebrow">Confiance</span>
+  <h2>Rôles, RGPD et accessibilité dès le MVP</h2>
+  <div class="grid g3">
+    <div class="card hl"><h3>Rôles</h3><ul>
+      <li>Porteur&nbsp;: ses idées, modifiables tant qu’elles sont au statut «&nbsp;Idée&nbsp;»</li>
+      <li>Pilote&nbsp;: tout le backlog, Kanban, import, statuts</li>
+      <li>Fiche d’un autre&nbsp;: «&nbsp;page introuvable&nbsp;»</li></ul></div>
+    <div class="card hl"><h3>RGPD</h3><ul>
+      <li>Minimisation&nbsp;: e‑mail et identifiant seulement</li>
+      <li>Conversations non conservées</li>
+      <li>Export JSON et suppression du compte en libre‑service</li>
+      <li>Page «&nbsp;Données personnelles&nbsp;» et mentions légales</li></ul></div>
+    <div class="card hl"><h3>RGAA 4.1</h3><ul>
+      <li>Contrastes ≥&nbsp;5,8:1, cibles de 44&nbsp;px</li>
+      <li>Clavier, lien d’évitement, titres hiérarchisés</li>
+      <li>Alternative clavier au glisser‑déposer</li>
+      <li><span class="tag warn">Non conforme</span> tant qu’aucun audit n’est fait</li></ul></div>
+  </div>
+  <div class="foot"><span>Radar des cas d’usage IA</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide" aria-roledescription="diapositive" aria-label="9 sur 10">
+  <span class="eyebrow">Où on en est</span>
+  <h2>État du MVP</h2>
+  <div class="grid g2">
+    <div class="card"><h3><span class="tag">En ligne</span>Application</h3><ul>
+      <li>Déployée sur Vercel&nbsp;: comptes, tableau de bord, dépôt conversationnel, fiche avec PRD et valeur</li>
+      <li>Backlog filtrable, Kanban et import CSV pour le pilote</li>
+      <li>30 cas fictifs d’une mutuelle, dont 2 quasi‑doublons et des cas haut risque</li></ul></div>
+    <div class="card"><h3><span class="tag warn">À finaliser</span>Qualification</h3><ul>
+      <li>Workflow n8n prêt à importer, identifiants à rattacher</li>
+      <li>Indexation initiale de l’index vectoriel à lancer</li>
+      <li>Seuil de similarité à calibrer sur les 30 cas</li>
+      <li>Recette des critères de réussite</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:22px"><p style="font-size:18px;margin:0"><b>Démo&nbsp;:</b> se connecter → déposer une idée de tri de CV → l’assistant signale un cas proche et pose ses questions → fiche avec PRD et KPI → pré‑classement «&nbsp;haut risque&nbsp;» → suivi sur le tableau de bord.</p></div>
+  <div class="foot"><span>radar-cas-usage-ia-le-wagon4.vercel.app</span><span>9</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide dark" aria-roledescription="diapositive" aria-label="10 sur 10">
+  <span class="eyebrow">Et après</span>
+  <h2>Prochaines étapes</h2>
+  <div class="grid g3" style="margin-top:10px">
+    <div class="card"><h3>Mesurer</h3><p>Brancher le suivi des KPI (délai, complétude, doublons évités) sur un tableau de bord pilote.</p></div>
+    <div class="card"><h3>Prioriser</h3><p>Score valeur × faisabilité × risque pour ordonner le backlog automatiquement.</p></div>
+    <div class="card"><h3>Industrialiser</h3><p>Audit RGAA, revue conformité du classement IA Act, puis pilote sur un périmètre réel.</p></div>
+  </div>
+  <p class="lead" style="margin-top:46px">Merci. Questions&nbsp;?</p>
+  <div class="foot"><span>Radar des cas d’usage IA</span><span>10</span></div>
+</section>
+
+</main>
+<nav class="nav" aria-label="Navigation des diapositives">
+  <button type="button" id="prev" aria-label="Diapositive précédente">←</button>
+  <span id="count" aria-live="polite">1 / 10</span>
+  <button type="button" id="next" aria-label="Diapositive suivante">→</button>
+</nav>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide')),i=0;
+  var count=document.getElementById('count'),bar=document.getElementById('progress');
+  function fit(){var s=Math.min(innerWidth/1280,(innerHeight-60)/720)*0.97;slides.forEach(function(el){el.style.transform='scale('+s+')'});}
+  function show(n){i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(el,k){el.classList.toggle('active',k===i);el.setAttribute('aria-hidden',k===i?'false':'true')});
+    count.textContent=(i+1)+' / '+slides.length;bar.style.width=((i+1)/slides.length*100)+'%';
+    if(history.replaceState)history.replaceState(null,'','#'+(i+1));}
+  document.getElementById('prev').onclick=function(){show(i-1)};
+  document.getElementById('next').onclick=function(){show(i+1)};
+  addEventListener('keydown',function(e){
+    if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+    if(['ArrowRight','PageDown',' '].indexOf(e.key)>-1){e.preventDefault();show(i+1)}
+    else if(['ArrowLeft','PageUp'].indexOf(e.key)>-1){e.preventDefault();show(i-1)}
+    else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+  });
+  addEventListener('resize',fit);fit();
+  show((parseInt(location.hash.slice(1),10)||1)-1);
+})();
+</script>
+</body>
+</html>
