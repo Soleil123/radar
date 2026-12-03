@@ -63,14 +63,28 @@ function toFiche(r: Rec): Fiche {
     score: typeof score === "number" ? score : null,
     traitement: s(f["traitement"]),
     creeLe: r.createdTime,
+    porteurId: s(f["porteur_id"]),
+    porteurEmail: s(f["porteur_email"]),
+    prd: s(f["prd"]),
+    mesureValeur: s(f["mesure_valeur"]),
+    northStar: s(f["north_star"]),
   };
 }
 
-export async function listFiches(): Promise<Fiche[]> {
+const UUID = /^[0-9a-f-]{36}$/i;
+
+/** Fiches d'un porteur (filtre côté Airtable sur son identifiant Supabase). */
+export async function listFichesPorteur(userId: string): Promise<Fiche[]> {
+  if (!UUID.test(userId)) throw new Error("Identifiant utilisateur invalide");
+  return listFiches(`{porteur_id}='${userId}'`);
+}
+
+export async function listFiches(formule?: string): Promise<Fiche[]> {
   const out: Rec[] = [];
   let offset: string | undefined;
   do {
     const p = new URLSearchParams({ pageSize: "100" });
+    if (formule) p.set("filterByFormula", formule);
     if (offset) p.set("offset", offset);
     const data = await airtable(`${table()}?${p}`);
     out.push(...data.records);
@@ -110,6 +124,11 @@ export type NouvelleFiche = {
   objectif?: string;
   donnees_concernees?: string;
   beneficiaires?: string;
+  prd?: string;
+  mesure_valeur?: string;
+  north_star?: string;
+  porteur_id?: string;
+  porteur_email?: string;
 };
 
 export async function creerFiche(input: NouvelleFiche): Promise<Fiche> {
@@ -126,6 +145,11 @@ export async function creerFiche(input: NouvelleFiche): Promise<Fiche> {
         objectif: input.objectif || undefined,
         donnees_concernees: input.donnees_concernees || undefined,
         beneficiaires: input.beneficiaires || undefined,
+        prd: input.prd || undefined,
+        mesure_valeur: input.mesure_valeur || undefined,
+        north_star: input.north_star || undefined,
+        porteur_id: input.porteur_id || undefined,
+        porteur_email: input.porteur_email || undefined,
         statut: "Idée",
         traitement: "À traiter",
       },
@@ -187,4 +211,30 @@ export async function importerFiches(lignes: LigneImport[]) {
     crees += data.records.length;
   }
   return crees;
+}
+
+/**
+ * Droit à l'effacement : retire l'identité du porteur de ses fiches (elles restent
+ * dans le portefeuille, anonymes) ou supprime celles encore au statut « Idée ».
+ */
+export async function effacerPorteur(userId: string, supprimerIdees: boolean) {
+  const fiches = await listFichesPorteur(userId);
+  const aSupprimer = supprimerIdees ? fiches.filter((f) => f.statut === "Idée") : [];
+  const aAnonymiser = fiches.filter((f) => !aSupprimer.includes(f));
+  for (let i = 0; i < aSupprimer.length; i += 10) {
+    const qs = aSupprimer.slice(i, i + 10).map((f) => `records[]=${f.recId}`).join("&");
+    await airtable(`${table()}?${qs}`, { method: "DELETE" });
+  }
+  for (let i = 0; i < aAnonymiser.length; i += 10) {
+    await airtable(table(), {
+      method: "PATCH",
+      body: JSON.stringify({
+        records: aAnonymiser.slice(i, i + 10).map((f) => ({
+          id: f.recId,
+          fields: { porteur_id: null, porteur_email: null },
+        })),
+      }),
+    });
+  }
+  return { supprimees: aSupprimer.length, anonymisees: aAnonymiser.length };
 }

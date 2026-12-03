@@ -173,3 +173,43 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: .93em; overflo
 .chat-saisie { display: grid; gap: .5rem; }
 .chat-saisie textarea { width: 100%; resize: vertical; }
 .onglets { display: flex; gap: 1rem; margin: .5rem 0 1rem; }
+
+/* ---------- Rôles, tableau de bord, documents, RGAA ---------- */
+.menu { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; list-style: none; margin: 0; padding: 0; align-items: center; }
+.site-footer .menu a { color: var(--muted); }
+.site-footer p { margin: 0; }
+.role { color: #b0ead3; }
+.cards > li { list-style: none; }
+.cards > li > .card { height: 100%; }
+.liste-idees { list-style: none; padding: 0; display: grid; gap: .8rem; }
+.liste-idees h3 { margin: 0; font-size: 1.1rem; }
+.avancement { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: .6rem 0; }
+.avancement li { display: flex; align-items: center; gap: .4rem; padding: .3rem .7rem; border-radius: 1rem; background: #e6ebe8; color: #3c4a4e; font-size: .88rem; }
+.avancement li.faite { background: #dcf0e5; color: #07553d; font-weight: 650; }
+.avancement li > span[aria-hidden] { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: #fff; font-size: .75rem; }
+.sections .section-doc { border: 0; padding: 0; }
+.sections h3 { font-size: 1rem; margin: 1rem 0 .2rem; color: var(--accent); }
+.sections p { margin: .2rem 0 .5rem; }
+.sections ul, .recap ul { margin: .2rem 0 .5rem; padding-left: 1.2rem; }
+.doc { max-width: 52rem; }
+.doc h2 { margin-top: 1.8rem; }
+.donnees dt { font-weight: 700; margin-top: .7rem; }
+.donnees dd { margin: .1rem 0 0; }
+.case { display: flex !important; align-items: center; gap: .5rem; font-weight: 400 !important; }
+.page fieldset { border: 1px solid var(--line); border-radius: .5rem; padding: .8rem 1rem; }
+.page legend { font-weight: 650; padding: 0 .3rem; }
+.page button.danger { background: #8a1c10; border-color: #8a1c10; }
+.page caption { text-align: left; font-weight: 650; padding: .4rem 0; }
+.titre-colonne { margin: .2rem 0 .7rem; font-family: Georgia, serif; font-weight: 550; font-size: 1.25rem !important; display: flex; justify-content: space-between; letter-spacing: 0 !important; }
+.formulaire label { font-weight: 650; }
+.aide { font-weight: 400; color: var(--muted); font-size: .85rem; margin: -.6rem 0 0 !important; }
+.chat-saisie label { font-weight: 650; }
+.chat-saisie p { margin: 0 !important; }
+.recap h3 { font-family: Georgia, serif; font-weight: 550; margin-top: 1rem; }
+/* Cibles d'au moins 44 px (RGAA 10.x / WCAG 2.5.5) */
+.page button, .page .button, .page select, .page input:not([type="checkbox"]):not([type="radio"]), .bar .who button { min-height: 2.75rem; }
+.page input[type="checkbox"], .page input[type="radio"] { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
+main:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

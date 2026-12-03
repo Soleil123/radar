@@ -1,23 +1,24 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { utilisateurCourant } from "@/lib/auth";
 import { NavLinks } from "./nav-links";
 import { LogoutButton } from "./logout-button";
 
 export async function SiteHeader() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const email = (data?.claims?.email as string) || "";
+  const u = await utilisateurCourant();
   return (
-    <header className="bar">
+    <header className="bar" role="banner">
       <div className="wrap bar-inner">
         <Link className="brand" href="/">
           <span className="mark" aria-hidden="true">R</span>Radar · cas d’usage IA
         </Link>
-        {email ? <NavLinks /> : null}
+        {u ? <NavLinks admin={u.admin} /> : null}
         <div className="who">
-          {email ? (
+          {u ? (
             <>
-              <span>{email}</span>
+              <span>
+                {u.email}
+                {u.admin && <span className="role"> · pilote</span>}
+              </span>
               <LogoutButton />
             </>
           ) : (

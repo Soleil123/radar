@@ -8,7 +8,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -51,7 +50,7 @@ export function ForgotPasswordForm({
       {success ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-2xl">Vérifiez vos e-mails</CardTitle>
+            <h1 className="text-2xl font-semibold">Vérifiez vos e-mails</h1>
             <CardDescription>Instructions envoyées</CardDescription>
           </CardHeader>
           <CardContent>
@@ -63,7 +62,7 @@ export function ForgotPasswordForm({
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle className="text-2xl">Réinitialiser le mot de passe</CardTitle>
+            <h1 className="text-2xl font-semibold">Réinitialiser le mot de passe</h1>
             <CardDescription>
               Saisissez votre e-mail : nous vous enverrons un lien de réinitialisation.
             </CardDescription>
@@ -82,7 +81,7 @@ export function ForgotPasswordForm({
                     onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
-                {error && <p className="text-sm text-red-500">{error}</p>}
+                {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
                 <Button type="submit" className="w-full" disabled={isLoading}>
                   {isLoading ? "Envoi…" : "Envoyer le lien"}
                 </Button>

@@ -3,7 +3,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 
 export default function Page() {
@@ -13,9 +12,7 @@ export default function Page() {
         <div className="flex flex-col gap-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-2xl">
-                Merci pour votre inscription !
-              </CardTitle>
+              <h1 className="text-2xl font-semibold">Merci pour votre inscription !</h1>
               <CardDescription>Consultez votre boîte mail pour confirmer</CardDescription>
             </CardHeader>
             <CardContent>

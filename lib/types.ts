@@ -34,7 +34,24 @@ export type Fiche = {
   score: number | null;
   traitement: string;
   creeLe: string;
+  porteurId: string;
+  porteurEmail: string;
+  prd: string;
+  mesureValeur: string;
+  northStar: string;
 };
+
+/** Étapes d'avancement affichées au porteur. */
+export function etapes(f: Pick<Fiche, "statut" | "traitement">) {
+  const qualifiee = f.traitement === "Traité";
+  const rejetee = f.statut === "Rejeté";
+  return [
+    { label: "Déposée", faite: true },
+    { label: "Qualifiée (doublons, IA Act)", faite: qualifiee || ["En cours", "Livré", "Rejeté"].includes(f.statut) },
+    { label: rejetee ? "Rejetée" : "En cours", faite: ["En cours", "Livré"].includes(f.statut) || rejetee },
+    { label: "Livrée", faite: f.statut === "Livré" },
+  ].slice(0, rejetee ? 3 : 4);
+}
 
 export type NiveauRisque = "minimal" | "limite" | "haut" | "inacceptable" | "inconnu";
 

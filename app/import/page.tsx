@@ -1,9 +1,12 @@
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Import CSV" };
 import { STATUTS } from "@/lib/types";
 import { CsvImporter } from "@/components/csv-importer";
 
 export default async function ImportPage() {
-  await requireUser();
+  await requireAdmin();
   return (
     <section className="first">
       <p className="eyebrow">Pilote du portefeuille</p>

@@ -51,7 +51,7 @@ export function Kanban({ fiches: initiales }: { fiches: Fiche[] }) {
                 if (id) deplacer(id, statut);
               }}
             >
-              <h3><span>{statut}</span><span className="muted">{cartes.length}</span></h3>
+              <h2 className="titre-colonne"><span>{statut}</span><span className="muted">{cartes.length}<span className="sr-only"> fiche(s)</span></span></h2>
               {cartes.length === 0 && <p className="muted">Aucune fiche.</p>}
               {cartes.map((f) => (
                 <div

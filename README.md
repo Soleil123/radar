@@ -1,58 +1,64 @@
 # Radar · cas d’usage IA
 
-Application web du projet final (module 3 de la formation Le Wagon *AI Product Builder*).
-Une idée de cas d’usage IA saisie par un métier devient une fiche du Backlog. Le pilote du
-portefeuille la suit ensuite dans une liste filtrable et un Kanban.
+Application du projet final (formation Le Wagon *AI Product Builder*). Un porteur d’idée métier dépose un
+cas d’usage IA en discutant avec un assistant qui rédige avec lui le **PRD** et la **mesure de valeur**. Il suit
+ensuite l’avancement de ses idées sur son tableau de bord. Le pilote du portefeuille voit tout le Backlog.
 **Données fictives uniquement.**
 
-## Fonctions
+## Rôles
 
-- **Assistant de dépôt** : le porteur décrit son idée à un chatbot (OpenAI, appelé côté serveur) qui pose
-  4 à 6 questions (problème, objectif, données, bénéficiaires, gain, domaine), signale un cas proche
-  parmi les titres du Backlog, puis affiche un récapitulatif à valider ou corriger. « Créer la fiche »
-  remplit aussi `objectif`, `donnees_concernees` et `beneficiaires`. Sans `OPENAI_API_KEY`, la page
-  bascule sur le formulaire. Limites : 14 messages par conversation, 1 500 caractères par message.
-- **Formulaire classique** (`/idees/nouvelle?mode=formulaire`) : titre, description et domaine. La fiche est créée dans Airtable avec le
-  prochain ID libre (`CU-031`…), le statut `Idée` et le traitement `À traiter`.
-- **Qualification IA (optionnelle)** : après la création, l’app appelle le webhook n8n
-  `radar-softr-idee` avec le même message que Softr (`record_id`, `titre`, `description`, `domaine`).
-  Le workflow structure la fiche, cherche les doublons dans Supabase (`match_radar`), propose le
-  pré-classement IA Act et enrichit la même ligne Airtable. Le bouton « Lancer la qualification IA »
-  de chaque fiche relance l’appel.
-- **Backlog** : tableau filtrable (recherche, domaine, statut, niveau IA Act, traitement, doublons).
-- **Kanban** : colonnes Idée, En cours, Livré et Rejeté. On déplace une carte par glisser-déposer
-  ou avec la liste « Déplacer vers ». Le statut est écrit dans Airtable.
-- **Fiche** : objectif, données concernées, bénéficiaires, justification IA Act, lien vers le doublon
-  probable et score de similarité. Modification du titre, de la description, du domaine et du statut.
-- **Import CSV** : même format que `Radar-cas-usage-fictifs.csv`. Les ID déjà présents sont ignorés,
-  donc réimporter le fichier ne crée pas de doublon.
-- **Accueil** : indicateurs (fiches, à traiter, haut risque, doublons) et trajet d’une idée.
+| Rôle | Qui | Accès |
+| --- | --- | --- |
+| Porteur | tout compte confirmé | son tableau de bord, le dépôt d’idée, ses fiches (modifiables tant qu’elles sont au statut « Idée »), son compte |
+| Pilote (admin) | e-mails listés dans `ADMIN_EMAILS` | en plus : Backlog filtrable, Kanban, import CSV, toutes les fiches, changement de statut, e-mail du porteur |
 
-Le pré-classement IA Act est indicatif. Il doit être validé par la conformité et n’a pas valeur
-d’avis juridique.
+Les droits sont vérifiés côté serveur à chaque page et à chaque action. Une fiche d’un autre porteur répond
+« page introuvable » pour ne pas révéler son existence.
 
-## Architecture
+## Dépôt qualifié par le porteur (méthode du cours « AI Product Strategy »)
 
-| Brique | Rôle |
-| --- | --- |
-| Next.js (Vercel) | Interface et actions serveur |
-| Airtable `Backlog` | Source de vérité des fiches |
-| Supabase (projet Radar) | Connexion des utilisateurs ; l’index `radar_index` reste piloté par n8n |
-| n8n | Qualification IA (OpenAI + recherche des voisins dans Supabase) |
+L’assistant (OpenAI, appelé côté serveur, sortie JSON stricte) mène un entretien de 6 à 8 questions, puis
+affiche une fiche à valider ou à corriger :
 
-Le jeton Airtable et le secret du webhook n8n sont des variables d’environnement **côté serveur**.
-Ils ne sont jamais envoyés au navigateur.
+- **PRD** : problème, utilisateurs cibles et contexte, contournement actuel, pourquoi maintenant, hypothèse de
+  valeur, contraintes, rôle de l’IA, rôle stratégique de l’IA, parcours cible, risques, hors périmètre ;
+- **Mesure de la valeur** : North Star, 2 ou 3 KPI produit (mesure, méthode, valeur actuelle, cible),
+  2 ou 3 KPI IA (taux de réussite, escalade, latence p95, coût par tâche), garde-fou, gain estimé.
+
+Les valeurs estimées par l’assistant sont marquées « (à confirmer) ». Un cas proche du Backlog est signalé
+pendant la conversation, par le modèle et par une comparaison de mots indépendante du modèle.
+« Créer la fiche » enregistre tout dans Airtable (`prd`, `mesure_valeur`, `north_star`, `porteur_id`,
+`porteur_email`), puis appelle n8n.
+
+## Qualification par n8n
+
+Importer `n8n/Radar-app-qualification-n8n-workflow.json` dans n8n, rattacher les identifiants (en-tête
+`X-Radar-Key` pour le webhook, Airtable et OpenAI en *Header Auth*, Supabase en *Custom Auth* avec la clé
+`service_role`), publier, puis renseigner `N8N_WEBHOOK_URL`, `N8N_WEBHOOK_HEADER` et `N8N_WEBHOOK_SECRET` dans
+Vercel. Le workflow relit la fiche dans Airtable, cherche les voisins dans `radar_index` (`match_radar`, seuil
+0,78), propose le pré-classement IA Act indicatif, met à jour la fiche (`traitement` = Traité) et l’indexe.
+L’index doit avoir été rempli une première fois avec le workflow d’indexation initiale.
+
+## RGPD
+
+- Minimisation : e-mail et identifiant de compte uniquement ; conversations non conservées ; à OpenAI ne sont
+  transmis que le texte de la conversation et les titres du Backlog.
+- Pages « Données personnelles » (finalités, base légale, durées, sous-traitants, transferts, droits) et
+  « Mentions légales » ; seulement des cookies de session (pas de bandeau nécessaire).
+- « Mon compte » : export JSON des données (accès et portabilité) et suppression du compte (fiches anonymisées,
+  ou supprimées si encore au statut « Idée »).
+
+## Accessibilité (RGAA 4.1)
+
+Titre unique par page, lien d’évitement, zones principales, hiérarchie de titres, étiquettes visibles et aides
+associées, messages annoncés et focalisés, contrastes vérifiés (au moins 5,8:1 pour le texte), cibles de 44 px,
+statuts jamais signalés par la seule couleur, alternative clavier au glisser-déposer du Kanban, respect de
+« réduire les animations ». Déclaration d’accessibilité : **non conforme** tant qu’aucun audit n’a été réalisé.
 
 ## Lancer en local
 
 ```bash
 npm install
-cp .env.example .env.local   # puis remplir les valeurs
+cp .env.example .env.local   # puis remplir
 npm run dev
 ```
-
-Variables : voir `.env.example`. Sans `N8N_WEBHOOK_URL`, l’app fonctionne sans IA et les fiches
-restent « À traiter ».
-
-Dans Supabase → Authentication → URL Configuration, ajouter `http://localhost:3000/**` et l’URL
-Vercel aux URL de redirection.

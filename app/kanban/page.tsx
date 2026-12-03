@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { listFiches } from "@/lib/airtable";
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Kanban" };
 import { Kanban } from "@/components/kanban";
 
 export default async function KanbanPage() {
-  await requireUser();
+  await requireAdmin();
   const fiches = await listFiches();
   return (
     <section className="first">

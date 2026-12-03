@@ -8,7 +8,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -60,7 +59,7 @@ export function SignUpForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">Créer un compte</CardTitle>
+          <h1 className="text-2xl font-semibold">Créer un compte</h1>
           <CardDescription>Créer un compte</CardDescription>
         </CardHeader>
         <CardContent>
@@ -101,7 +100,11 @@ export function SignUpForm({
                   onChange={(e) => setRepeatPassword(e.target.value)}
                 />
               </div>
-              {error && <p className="text-sm text-red-500">{error}</p>}
+              {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
+              <p className="text-sm text-muted-foreground">
+                Votre e-mail sert uniquement à vous connecter, à suivre vos idées et à être recontacté par le pilote du
+                portefeuille. <a className="underline" href="/confidentialite">Données personnelles et vos droits</a>.
+              </p>
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? "Création du compte…" : "Créer le compte"}
               </Button>
