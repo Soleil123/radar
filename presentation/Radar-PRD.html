@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRD · Radar des cas d’usage IA</title>
+<style>
+:root{--paper:#f8f7f2;--surface:#fffefa;--ink:#192f38;--muted:#495e63;--line:#cdd8d3;--accent:#075e55;--light:#ddf1e9;--mint:#a4dfc7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 system-ui,"Segoe UI",sans-serif}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem 1rem;z-index:2}
+header{background:var(--ink);color:#fff}
+.wrap{width:min(60rem,92%);margin-inline:auto}
+header .wrap{padding:2.4rem 0 2rem}
+.mark{display:inline-block;color:var(--ink);background:var(--mint);border-radius:50%;padding:.1rem .6rem;font-family:Georgia,serif;margin-right:.5rem}
+.eyebrow{display:block;color:#b0ead3;font-size:.78rem;font-weight:760;letter-spacing:.13em;text-transform:uppercase;margin:.8rem 0 .4rem}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:550;letter-spacing:-.03em;line-height:1.15}
+h1{font-size:clamp(2rem,5vw,3.2rem);margin:.2rem 0}
+h2{font-size:1.75rem;margin:2.6rem 0 .8rem;padding-top:.4rem;border-top:3px solid var(--mint)}
+.meta{color:#cfe3dc;font-size:.95rem}
+nav.toc{background:var(--surface);border:1px solid var(--line);border-radius:.6rem;padding:1rem 1.4rem;margin-top:2rem}
+nav.toc ol{margin:.3rem 0 0;padding-left:1.3rem;columns:2}
+a{color:var(--accent);text-underline-offset:.2em}
+a:focus-visible{outline:3px solid #c06312;outline-offset:2px}
+.lead{font-size:1.12rem}
+table{border-collapse:collapse;width:100%;background:var(--surface);border:1px solid var(--line);margin:1rem 0;font-size:.95rem}
+caption{text-align:left;font-weight:650;padding:.4rem 0;color:var(--muted)}
+th,td{text-align:left;vertical-align:top;padding:.6rem .75rem;border-bottom:1px solid var(--line)}
+thead th{background:var(--light);font-size:.82rem;letter-spacing:.06em;text-transform:uppercase}
+tbody th{font-weight:650;width:22%}
+.callout{background:var(--ink);color:#f2f7f5;border-radius:.6rem;padding:1.2rem 1.4rem;border-top:.3rem solid #8fceb6}
+.callout strong{color:#b0ead3}
+.note{color:var(--muted);font-size:.92rem}
+footer{margin:3rem 0 2rem;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:1rem}
+@media print{header{background:#fff;color:var(--ink)}.eyebrow,.meta{color:var(--accent)}nav.toc{display:none}h2{break-after:avoid}table{break-inside:avoid}}
+@media (max-width:40rem){nav.toc ol{columns:1}table{font-size:.88rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header>
+  <div class="wrap">
+    <span class="mark" aria-hidden="true">R</span>
+    <span class="eyebrow">Product Requirements Document · Challenge « From Idea to Product Brief »</span>
+    <h1>PRD · Radar des cas d’usage IA</h1>
+    <p class="meta">Rémi Cornet · mis à jour le <time datetime="2026-12-03">3 décembre 2026</time> · données fictives uniquement</p>
+  </div>
+</header>
+<main id="contenu" class="wrap">
+<nav class="toc" aria-label="Sommaire">
+  <strong>Sommaire</strong>
+  <ol>
+    <li><a href="#probleme">Problème et utilisateurs</a></li>
+    <li><a href="#valeur">Hypothèse de valeur et contraintes</a></li>
+    <li><a href="#marche">Tour du marché</a></li>
+    <li><a href="#solution">Concept de solution</a></li>
+    <li><a href="#ia">Cas d’usage IA et rôle stratégique</a></li>
+    <li><a href="#risques">Premiers risques</a></li>
+    <li><a href="#hors">Hors périmètre</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ol>
+</nav>
+
+<h2 id="probleme">Problème et utilisateurs</h2>
+<p class="lead"><strong>Énoncé du problème.</strong> Dans une mutuelle, les idées de cas d’usage IA arrivent en vrac, souvent en double et sans premier avis sur leur risque au sens de l’AI Act : le pilote du portefeuille passe son temps à les recouper au lieu de les arbitrer.</p>
+<table>
+  <thead><tr><th scope="col">Point</th><th scope="col">Constat</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Utilisateurs cibles</th><td>Porteur d’idée métier (gestion, relation adhérent, RH, finance) qui dépose ; pilote du portefeuille IA qui trie et arbitre</td></tr>
+    <tr><th scope="row">Contexte</th><td>Après une réunion, un irritant du quotidien ou une démo d’outil IA ; l’idée part par mail, en réunion ou dans un tableur partagé</td></tr>
+    <tr><th scope="row">Difficulté</th><td>L’idée arrive sans problème explicite, sans bénéficiaire ni critère de succès ; le porteur ne sait pas où elle en est</td></tr>
+    <tr><th scope="row">Contournement actuel</th><td>Tableur partagé et mails ; le pilote relance chaque porteur, recoupe les doublons de mémoire, demande un avis conformité au cas par cas</td></tr>
+    <tr><th scope="row">Impact</th><td>Temps de tri du pilote, projets lancés en double, cas à haut risque (tarification, scoring, tri de CV) repérés tard, porteurs démotivés faute de retour</td></tr>
+    <tr><th scope="row">Pourquoi maintenant</th><td>Afflux d’idées depuis l’arrivée de l’IA générative ; obligations de l’AI Act qui imposent de connaître ses usages et leur niveau de risque</td></tr>
+  </tbody>
+</table>
+<p class="note">Hypothèse à confirmer : volume et temps de tri actuels (aucune mesure réelle, données fictives uniquement).</p>
+
+<h2 id="valeur">Hypothèse de valeur et contraintes</h2>
+<p><strong>Hypothèse de valeur.</strong> Si chaque idée arrive déjà structurée (PRD, mesure de valeur), comparée au backlog et pré-classée selon l’AI Act, alors le pilote passe du tri à l’arbitrage, et le porteur suit son idée sans relancer.</p>
+<p>Ce qui s’améliore :</p>
+<ul>
+  <li>délai entre le dépôt et une fiche exploitable : de plusieurs jours de relances à moins d’une minute après la conversation ;</li>
+  <li>complétude des fiches au premier dépôt : cible 80 % ;</li>
+  <li>doublons repérés avant arbitrage, cas à haut risque signalés dès l’entrée.</li>
+</ul>
+<table>
+  <caption>Contraintes</caption>
+  <thead><tr><th scope="col">Type</th><th scope="col">Contrainte</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Temps</th><td>Prototype à livrer pendant le module 5 de la formation (décembre 2026)</td></tr>
+    <tr><th scope="row">Budget</th><td>Offres gratuites ou d’essai (Vercel, Supabase, Airtable, n8n Cloud) ; clé OpenAI fournie par Le Wagon</td></tr>
+    <tr><th scope="row">Données</th><td>Uniquement 30 cas d’usage fictifs ; aucune donnée réelle ni accès aux outils internes de la mutuelle</td></tr>
+    <tr><th scope="row">Poste</th><td>Poste de formation Windows sans droits administrateur</td></tr>
+    <tr><th scope="row">Conformité</th><td>RGPD et RGAA dès le prototype ; le classement IA Act reste indicatif</td></tr>
+  </tbody>
+</table>
+
+<h2 id="marche">Tour du marché</h2>
+<p>Aucune des cinq alternatives ne réunit à la fois un entretien qui rédige le PRD, la détection des doublons et un pré-classement AI Act, dans un outil léger pour une équipe métier : la direction du Radar est confirmée.</p>
+<table>
+  <thead><tr><th scope="col">Alternative</th><th scope="col">Ce qu’elle fait bien</th><th scope="col">Ce qu’elle fait mal</th><th scope="col">Contraintes</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Formulaire + tableur partagé (contournement actuel)</th><td>Gratuit, connu de tous, en place tout de suite</td><td>Saisie libre, doublons recoupés de mémoire, aucun avis de risque, aucun suivi pour le porteur</td><td>Repose entièrement sur le temps du pilote</td></tr>
+    <tr><th scope="row"><a href="https://www.atlassian.com/software/jira/product-discovery/pricing">Jira Product Discovery</a></th><td>Priorisation, champs personnalisés, lien avec la livraison dans Jira ; contributeurs gratuits</td><td>Aucun entretien guidé, aucun avis de risque IA</td><td>Gratuit jusqu’à 3 créateurs, puis 10,50 $ (Standard) ou 26,25 $ (Premium) par créateur et par mois</td></tr>
+    <tr><th scope="row"><a href="https://help.ideascale.com/idea-duplicate-detection-tool">IdeaScale</a></th><td>Alerte de doublon pendant la saisie, comparaison côte à côte expliquée par IA pour les modérateurs</td><td>Conçu pour des campagnes d’idéation, pas pour l’AI Act ; pas de PRD ni de mesure de valeur</td><td>Tarif non publié</td></tr>
+    <tr><th scope="row"><a href="https://ideanote.io/feature/ai-duplicate-detection">Ideanote</a></th><td>Doublons détectés par embeddings, entre équipes et entre langues ; fusion des idées</td><td>Détection après le dépôt, pas pendant ; aucun avis de risque IA</td><td>Tarif sur une page séparée, non vérifié</td></tr>
+    <tr><th scope="row"><a href="https://www.servicenow.com/docs/r/58nREOfWVzvpFqFMrwRwsw/LwTWUxOxfwew6Yj20J4wxA">ServiceNow AI Risk and Compliance</a></th><td>Demande de cas d’usage IA avec pré-classement du risque (élevé, moyen, faible, inacceptable)</td><td>Aucune aide à formuler le besoin ni détection des doublons ; le classement reste « à déterminer » tant qu’il n’est pas configuré</td><td>Plateforme ServiceNow et configuration par un administrateur nécessaires</td></tr>
+  </tbody>
+</table>
+<p><strong>Écart retenu.</strong> Les outils d’idéation savent repérer les doublons mais ignorent le risque IA ; les outils de gouvernance savent classer le risque mais n’aident pas le porteur à formuler son idée. Le Radar se place entre les deux, avec un parcours conversationnel.</p>
+
+<h2 id="solution">Concept de solution</h2>
+<p>La plus petite version qui prouve la valeur : un porteur dépose une idée en conversant, obtient une fiche complète, et le pilote la retrouve qualifiée dans le backlog.</p>
+<ol>
+  <li>Le porteur se connecte et voit ses idées avec leur avancement (Déposée, Qualifiée, En cours ou Rejetée, Livrée).</li>
+  <li>Il décrit son idée à un assistant qui pose 6 à 8 questions et signale un cas proche déjà au backlog.</li>
+  <li>L’assistant propose la fiche : PRD et mesure de valeur ; le porteur la corrige puis la crée.</li>
+  <li>n8n cherche les doublons par similarité (seuil 0,78) et propose un pré-classement AI Act justifié.</li>
+  <li>Le pilote consulte le backlog filtrable et le Kanban, puis change le statut.</li>
+</ol>
+<p>Test de réussite sur les 30 cas fictifs : les 2 quasi-doublons volontaires sont détectés, un cas sans voisin ne l’est pas, et les cas de tarification, de scoring et de tri de CV ressortent à haut risque.</p>
+
+<h2 id="ia">Cas d’usage IA et rôle stratégique</h2>
+<div class="callout"><p style="margin:0"><strong>Strategic Role Statement.</strong> Avec 10 idées par mois, un pilote peut encore les recouper à la main ; avec 200, il ne voit plus les doublons ni les cas à haut risque. L’IA est ce qui permet au Radar de qualifier chaque idée au même niveau quand le volume grandit.</p></div>
+<p class="note">Volumes de 10 et 200 idées par mois : ordres de grandeur supposés, à remplacer par une estimation réaliste.</p>
+<table>
+  <caption>Ce que fait l’IA, et où dans le parcours</caption>
+  <thead><tr><th scope="col">Étape du parcours</th><th scope="col">Rôle de l’IA</th><th scope="col">Sortie</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">2. Conversation</th><td>Mener l’entretien, relancer sur les manques, repérer un cas proche cité dans le backlog</td><td>Questions ciblées, alerte de cas proche</td></tr>
+    <tr><th scope="row">3. Fiche</th><td>Rédiger le PRD et la mesure de valeur au format imposé (JSON strict)</td><td>Fiche à valider ; chiffres estimés marqués « à confirmer »</td></tr>
+    <tr><th scope="row">4. Qualification</th><td>Vectoriser la fiche, chercher les voisins, proposer un niveau de risque AI Act avec justification</td><td>Doublon probable, score de similarité, risque pressenti</td></tr>
+  </tbody>
+</table>
+<p><strong>Valeur apportée.</strong></p>
+<ul>
+  <li>Porteur : une idée bien formulée en quelques minutes, sans connaître le format PRD, et un suivi sans relance.</li>
+  <li>Pilote : moins de temps de tri, des fiches comparables, les risques et doublons visibles dès l’entrée.</li>
+  <li>Organisation : un inventaire des usages IA prêt pour la revue de conformité.</li>
+</ul>
+
+<h2 id="risques">Premiers risques</h2>
+<ul>
+  <li><strong>Données</strong> : 30 cas fictifs seulement ; le seuil de similarité calibré dessus peut ne pas tenir sur des idées réelles, plus variées. L’index vectoriel doit être rempli avant la première détection.</li>
+  <li><strong>Limites du modèle</strong> : le classement AI Act peut se tromper sur des cas limites ; il reste indicatif et validé par la conformité.</li>
+  <li><strong>Échecs probables</strong> : chiffres de valeur inventés par l’assistant (marqués « à confirmer »), faux doublons sur des idées voisines mais distinctes, entretien abandonné avant la fiche.</li>
+  <li><strong>Vie privée et conformité</strong> : un porteur peut décrire des données personnelles dans la conversation, transmise à OpenAI ; minimisation, conversations non conservées, avertissement à l’inscription.</li>
+  <li><strong>Accessibilité</strong> : conformité RGAA non démontrée tant qu’aucun audit n’a eu lieu.</li>
+</ul>
+
+<h2 id="hors">Hors périmètre</h2>
+<ul>
+  <li>Données réelles et connexion aux outils internes de la mutuelle.</li>
+  <li>Avis juridique : le pré-classement ne remplace pas l’analyse de la conformité.</li>
+  <li>Circuit de validation à plusieurs niveaux et notifications.</li>
+  <li>Score de priorisation automatique et suivi chiffré des KPI après livraison.</li>
+</ul>
+
+<h2 id="sources">Sources</h2>
+<p class="note">Pages consultées le 3 décembre 2026.</p>
+<ul>
+  <li><a href="https://www.atlassian.com/software/jira/product-discovery/pricing">Atlassian, tarifs de Jira Product Discovery</a></li>
+  <li><a href="https://help.ideascale.com/idea-duplicate-detection-tool">IdeaScale, outil de détection des doublons</a></li>
+  <li><a href="https://ideanote.io/feature/ai-duplicate-detection">Ideanote, détection des doublons par IA</a></li>
+  <li><a href="https://www.servicenow.com/docs/r/58nREOfWVzvpFqFMrwRwsw/LwTWUxOxfwew6Yj20J4wxA">ServiceNow, demandes de cas d’usage IA</a></li>
+</ul>
+<footer>Voir aussi : <a href="Radar-presentation.html">présentation du projet</a> · <a href="application/README.md">application Radar</a> · <a href="Projet-final-Radar.md">cadrage initial</a>.</footer>
+</main>
+</body>
+</html>
