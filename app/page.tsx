@@ -103,6 +103,7 @@ export default async function Accueil({ searchParams }: { searchParams: FlashPar
             <li><Link className="card" href="/backlog?risque=haut"><span className="eyebrow">Haut risque</span><strong>{toutes.filter((f) => ["haut", "inacceptable"].includes(niveauRisque(f.risque))).length}</strong><span>à instruire avec la conformité</span></Link></li>
             <li><Link className="card" href="/backlog?prd=1"><span className="eyebrow">Avec PRD</span><strong>{toutes.filter((f) => f.prd).length}</strong><span>déposées avec l’assistant</span></Link></li>
           </ul>
+          <p><Link className="button" href="/pilotage">Ouvrir le tableau de pilotage</Link></p>
         </section>
       )}
     </>

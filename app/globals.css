@@ -254,3 +254,29 @@ table.kpi td.cible { font-weight: 650; color: var(--accent); }
 .recap-groupes { grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); }
 .sections { grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
 @media (max-width: 44rem) { .recap { padding: 1rem; } .recap-entete h3 { font-size: 1.3rem; } }
+
+/* ---------- Tableau de pilotage ---------- */
+.tuiles { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: .8rem; }
+.tuile { background: var(--surface); border: 1px solid var(--line); border-top: .28rem solid #6e9f8d; border-radius: .6rem; padding: 1rem 1.1rem; display: grid; gap: .2rem; align-content: start; }
+.tuile strong { font-family: Georgia, "Times New Roman", serif; font-weight: 550; font-size: 2.3rem; line-height: 1.05; color: var(--ink); }
+.tuile > span:last-child { font-size: .9rem; color: var(--muted); }
+.tuile.alerte { border-top-color: #8a1c10; }
+.tuile.alerte strong { color: #8a1c10; }
+.grille-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 2rem; }
+table.graph th[scope="row"] { font-weight: 600; white-space: nowrap; }
+table.graph td.nombre { white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.graph td.cellule-jauge { width: 45%; min-width: 7rem; }
+.jauge { display: block; height: .8rem; background: #e6ebe8; border-radius: 1rem; overflow: hidden; }
+.jauge > span { display: block; height: 100%; border-radius: 1rem; background: #4f8f7b; }
+.s-idee { background: #788e99 !important; } .s-cours { background: #c08a2e !important; } .s-livre { background: #2f8a63 !important; } .s-rejet { background: #a8463a !important; }
+.r-stop { background: #6d140b; } .r-haut { background: #b9452f; } .r-limite { background: #5d78a8; } .r-minimal { background: #3f9a72; } .r-inconnu { background: #b7c2be; }
+.empile { display: flex; height: 1.4rem; border-radius: .4rem; overflow: hidden; margin: .4rem 0 .8rem; gap: 2px; background: #fff; }
+.empile > span { display: block; min-width: .5rem; }
+.pastille { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; margin-right: .5rem; vertical-align: -.05rem; }
+.small { font-size: .85rem; }
+.texte-alerte { color: #8a1c10; }
+.histo { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: .8rem; align-items: end; height: 13rem; max-width: 40rem; }
+.histo li { display: grid; grid-template-rows: auto 1fr auto; height: 100%; text-align: center; gap: .3rem; }
+.histo-barre { align-self: end; display: block; background: #4f8f7b; border-radius: .3rem .3rem 0 0; min-height: 2px; }
+.histo-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+.histo-mois { font-size: .85rem; color: var(--muted); }

@@ -43,7 +43,7 @@ export function SignUpForm({
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/backlog`,
+          emailRedirectTo: `${window.location.origin}/`,
         },
       });
       if (error) throw error;

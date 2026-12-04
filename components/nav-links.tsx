@@ -9,6 +9,7 @@ const PORTEUR = [
   { href: "/compte", label: "Mon compte" },
 ];
 const PILOTE = [
+  { href: "/pilotage", label: "Pilotage" },
   { href: "/backlog", label: "Backlog" },
   { href: "/kanban", label: "Kanban" },
   { href: "/import", label: "Import CSV" },
