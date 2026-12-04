@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar · soutenance</title>
+<style>
+:root{
+  --paper:#f8f7f2;--surface:#fffefa;--ink:#192f38;--ink2:#22404b;--muted:#495e63;--line:#cdd8d3;
+  --accent:#075e55;--light:#ddf1e9;--mint:#a4dfc7;--mint2:#8fceb6;--glow:#85dbb8;--warn:#a8460f;--warnbg:#fbeee2;--red:#9b2c22;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d1c22;color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",sans-serif;overflow:hidden}
+.deck{position:fixed;inset:0 0 56px 0;display:grid;place-items:center}
+.slide{position:absolute;width:1280px;height:720px;background:var(--paper);padding:56px 72px 64px;display:none;flex-direction:column;overflow:hidden;transform-origin:center;box-shadow:0 1.5rem 4rem #0008;border-radius:6px}
+.slide.active{display:flex}
+.dark{background:var(--ink);color:#eef6f3}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:550;letter-spacing:-.035em;line-height:1.05;margin:0}
+h2{font-size:48px;margin-bottom:26px}
+.eyebrow{display:block;color:var(--accent);font-size:14px;font-weight:760;letter-spacing:.15em;text-transform:uppercase;margin-bottom:12px}
+.dark .eyebrow{color:#b0ead3}
+.foot{position:absolute;left:72px;right:72px;bottom:22px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.dark .foot{color:#9fbab1}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:3px 11px;border-radius:99px;background:var(--light);color:var(--accent)}
+.chip.warn{background:var(--warnbg);color:var(--warn)}
+.chip.red{background:#f7e1de;color:var(--red)}
+
+/* fragments */
+.f{opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.f.on{opacity:1;transform:none}
+.f.dim{opacity:.28}
+
+/* ---------- 1 title ---------- */
+.s1{display:grid!important;grid-template-columns:1.15fr 1fr;align-items:center;gap:40px;
+  background-image:repeating-radial-gradient(circle at 100% 0,transparent 0 46px,#90cbbb12 47px 49px)}
+.s1:not(.active){display:none!important}
+.s1 h1{font-size:112px;letter-spacing:-.05em}
+.s1 .tag{font-size:27px;color:#cfe3dc;margin:18px 0 34px;max-width:21em}
+.hook{font-family:Georgia,serif;font-size:30px;line-height:1.3;color:#fff;border-left:5px solid var(--glow);padding-left:20px}
+.hook span{color:var(--glow)}
+.radar{position:relative;width:440px;height:440px;border-radius:50%;margin:auto;
+  background:radial-gradient(circle,#0f3b3a 0 2px,transparent 3px),
+    repeating-radial-gradient(circle,transparent 0 54px,#8fceb655 55px 56px),
+    radial-gradient(circle,#123a40,#0e2a31 70%);
+  box-shadow:0 0 0 2px #8fceb655,0 0 80px #85dbb822 inset}
+.radar::before,.radar::after{content:"";position:absolute;inset:0;background:linear-gradient(#8fceb633,#8fceb633) center/1px 100% no-repeat,linear-gradient(#8fceb633,#8fceb633) center/100% 1px no-repeat;border-radius:50%}
+.sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#85dbb8aa,#85dbb800 70deg,transparent 360deg);animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.blip{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--glow);box-shadow:0 0 14px var(--glow);animation:ping 4s infinite}
+.blip.hot{background:#f0a35e;box-shadow:0 0 16px #f0a35e}
+.blip i{position:absolute;left:20px;top:-4px;white-space:nowrap;font:600 12px system-ui;color:#cfe3dc;font-style:normal}
+@keyframes ping{0%,100%{opacity:.35;transform:scale(.8)}12%{opacity:1;transform:scale(1.35)}30%{opacity:.9;transform:scale(1)}}
+
+/* ---------- 2 problem ---------- */
+.story{display:grid;grid-template-columns:1fr 1fr;gap:44px;flex:1}
+.beat{display:flex;gap:18px;margin-bottom:22px}
+.beat time{flex:0 0 92px;font-weight:760;color:var(--accent);font-size:15px;padding-top:4px}
+.beat p{margin:0;font-size:21px}
+.beat p b{font-weight:700}
+.pile{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:hidden}
+.pile .hd{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
+.row{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;font-size:15px;padding:7px 4px;border-bottom:1px dashed #e3e9e6;opacity:0;transform:translateX(30px)}
+.active .row{animation:in .45s var(--ease) forwards}
+.row:nth-child(2){animation-delay:.2s}.row:nth-child(3){animation-delay:.35s}.row:nth-child(4){animation-delay:.5s}.row:nth-child(5){animation-delay:.65s}.row:nth-child(6){animation-delay:.8s}.row:nth-child(7){animation-delay:.95s}
+@keyframes in{to{opacity:1;transform:none}}
+.row code{font-size:12px;color:var(--muted)}
+.row .chip{opacity:0;transform:scale(.6);transition:.35s var(--ease)}
+.pile.dup .row .chip.d,.pile.risk .row .chip.r{opacity:1;transform:none}
+.pile.dup .row.isdup{background:#fff6ec}
+.pile.risk .row.isrisk{background:#fbeceb}
+.statement{margin-top:auto;background:var(--ink);color:#f2f7f5;border-radius:10px;padding:18px 24px;font-size:21px;border-top:4px solid var(--mint2)}
+.statement b{color:#b0ead3}
+
+/* ---------- 3 solution ---------- */
+.path{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.stp{position:relative;padding:12px 14px 12px 50px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:16px;transition:.4s var(--ease)}
+.stp b{display:block;font-size:17px}
+.stp::before{content:attr(data-n);position:absolute;left:12px;top:13px;width:28px;height:28px;border-radius:50%;background:var(--line);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:14px;transition:.4s}
+.stp.cur{border-color:var(--accent);box-shadow:0 8px 22px #075e5522;transform:translateY(-3px)}
+.stp.cur::before,.stp.done::before{background:var(--accent);color:#fff}
+.stage{flex:1;position:relative;background:var(--ink);border-radius:14px;overflow:hidden}
+.pane{position:absolute;inset:0;padding:26px 30px;opacity:0;transform:translateX(40px);transition:.55s var(--ease);color:#eef6f3}
+.pane.on{opacity:1;transform:none}
+.chat{display:flex;flex-direction:column;gap:10px;max-width:760px}
+.bub{max-width:80%;padding:10px 15px;border-radius:14px;font-size:17px;opacity:0;transform:translateY(8px)}
+.pane.on .bub{animation:in .4s var(--ease) forwards}
+.bub.a{background:#2b4f5a;align-self:flex-start;border-bottom-left-radius:4px}
+.bub.u{background:var(--mint);color:var(--ink);align-self:flex-end;border-bottom-right-radius:4px}
+.bub.alert{background:#4a3a24;border:1px solid #f0a35e;color:#ffe6cc}
+.pane.on .bub:nth-child(2){animation-delay:.6s}.pane.on .bub:nth-child(3){animation-delay:1.3s}.pane.on .bub:nth-child(4){animation-delay:2s}.pane.on .bub:nth-child(5){animation-delay:2.7s}
+.dots::after{content:"…";animation:blink 1s steps(3) infinite}
+@keyframes blink{50%{opacity:.2}}
+.fiche{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px}
+.fl{border-left:3px solid var(--mint2);padding:2px 0 2px 12px;opacity:0}
+.pane.on .fl{animation:in .4s var(--ease) forwards}
+.fl small{display:block;color:#b0ead3;font-weight:760;letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+.fl span{font-size:16px}
+.pane.on .fl:nth-child(2){animation-delay:.15s}.pane.on .fl:nth-child(3){animation-delay:.3s}.pane.on .fl:nth-child(4){animation-delay:.45s}.pane.on .fl:nth-child(5){animation-delay:.6s}.pane.on .fl:nth-child(6){animation-delay:.75s}.pane.on .fl:nth-child(7){animation-delay:.9s}.pane.on .fl:nth-child(8){animation-delay:1.05s}
+.qual{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:8px}
+.qcard{background:#ffffff10;border:1px solid #ffffff26;border-radius:12px;padding:18px;opacity:0;transform:scale(.92)}
+.pane.on .qcard{animation:pop .5s var(--ease) forwards}
+.pane.on .qcard:nth-child(2){animation-delay:.5s}.pane.on .qcard:nth-child(3){animation-delay:1s}
+@keyframes pop{to{opacity:1;transform:none}}
+.qcard small{color:#b0ead3;font-weight:760;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.qcard .v{font-family:Georgia,serif;font-size:34px;margin:6px 0 4px;color:#fff}
+.meter{height:8px;border-radius:9px;background:#ffffff1f;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;width:0;background:var(--glow);transition:width 1.4s var(--ease) .6s}
+.pane.on .meter i{width:var(--w)}
+.track{display:flex;gap:0;margin:26px 0 10px}
+.track div{flex:1;text-align:center;font-size:15px;padding-top:34px;position:relative;color:#9fbab1}
+.track div::before{content:"";position:absolute;top:8px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#2b4f5a;border:3px solid #2b4f5a;transition:.4s}
+.track div::after{content:"";position:absolute;top:17px;left:calc(50% + 12px);right:calc(-50% + 12px);height:3px;background:#2b4f5a}
+.track div:last-child::after{display:none}
+.pane.on .track div.ok{color:#fff}
+.pane.on .track div.ok::before{background:var(--glow);border-color:var(--glow)}
+.pane.on .track div.ok::after{background:var(--glow)}
+
+/* ---------- 4 stack ---------- */
+.archi{flex:1;display:grid;grid-template-columns:1fr 290px;gap:26px}
+svg text{font-family:system-ui,"Segoe UI",sans-serif}
+.nd rect{transition:.4s}
+.nd.hl>rect{stroke:var(--accent);stroke-width:3}
+.why{display:flex;flex-direction:column;gap:10px}
+.why div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14.5px}
+.why b{display:block;font-size:15px}
+.packet{offset-rotate:0deg}
+@media (prefers-reduced-motion:no-preference){.active .packet{animation:travel 6s var(--ease) infinite}}
+@keyframes travel{0%{offset-distance:0%;opacity:0}5%{opacity:1}95%{opacity:1}100%{offset-distance:100%;opacity:0}}
+
+/* ---------- 5 demo ---------- */
+.browser{flex:0 0 auto;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#e9eeeb;border-bottom:1px solid var(--line)}
+.bar i{width:11px;height:11px;border-radius:50%;background:#cdd8d3}
+.bar span{margin-left:10px;background:#fff;border-radius:6px;padding:4px 12px;font-size:14px;color:var(--muted);flex:1}
+.scen{display:grid;grid-template-columns:repeat(4,1fr);gap:0;flex:1}
+.sc{min-height:250px;padding:22px 20px;border-right:1px solid var(--line);position:relative}
+.sc:last-child{border-right:0}
+.sc .n{font-family:Georgia,serif;font-size:44px;color:var(--mint2);line-height:1}
+.sc h3{margin:8px 0 6px;font-size:19px}
+.sc p{margin:0;font-size:15.5px;color:#2b434b}
+.sc .t{position:absolute;bottom:16px;left:20px;font-size:13px;color:var(--muted)}
+.sc.f.on{background:linear-gradient(#ddf1e9,#fffefa 60%)}
+
+.paste{margin-top:18px;background:var(--ink);color:#eef6f3;border-radius:10px;padding:14px 20px;font-size:18px;font-family:Georgia,serif}
+.paste small{display:block;font:760 12px system-ui;letter-spacing:.12em;text-transform:uppercase;color:#b0ead3;margin-bottom:4px}
+/* ---------- 6 end ---------- */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:10px 0 30px}
+.kpi{background:#ffffff0d;border:1px solid #ffffff26;border-radius:12px;padding:20px 22px}
+.kpi .v{font-family:Georgia,serif;font-size:56px;line-height:1;color:var(--glow)}
+.kpi p{margin:8px 0 0;color:#dbe9e4;font-size:16px}
+.next{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.next div{border-top:3px solid var(--mint2);padding-top:10px;font-size:16px;color:#dbe9e4}
+.next b{display:block;color:#fff;font-size:18px}
+.thanks{margin-top:auto;font-family:Georgia,serif;font-size:40px}
+
+/* ---------- annex ---------- */
+table{border-collapse:collapse;width:100%;font-size:16px;background:var(--surface);border:1px solid var(--line)}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--light);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+tbody th{font-weight:700;width:31%}
+td:last-child{color:var(--accent);font-weight:600;width:22%}
+
+/* chrome */
+.nav{position:fixed;right:16px;bottom:6px;display:flex;gap:8px;align-items:center;color:#cfe3dc;font-size:14px;z-index:5}
+.nav button{min-width:44px;min-height:44px;border-radius:8px;border:1px solid var(--mint2);background:var(--ink);color:#fff;font-size:17px;cursor:pointer}
+.nav button:focus-visible{outline:3px solid #f0a35e;outline-offset:2px}
+.help{position:fixed;left:16px;bottom:16px;color:#9fbab1;font-size:13px}
+.progress{position:fixed;left:0;top:0;height:4px;background:var(--mint2);transition:width .3s;z-index:5}
+.notes{display:none}
+#notes{position:fixed;left:50%;bottom:62px;transform:translateX(-50%);width:min(900px,94vw);background:#0b171cf2;color:#e9f3ef;border:1px solid var(--mint2);border-radius:10px;padding:14px 18px;font-size:16px;z-index:6;display:none}
+#notes.show{display:block}
+#notes b{color:var(--glow)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .row,.bub,.fl,.qcard{opacity:1!important;transform:none!important}
+  .sweep{display:none}.packet{display:none}
+}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{overflow:visible;background:#fff}
+  .deck{position:static;display:block}
+  .slide{position:relative;display:flex!important;transform:none!important;box-shadow:none;break-after:page;border-radius:0}
+  .s1{display:grid!important}
+  .f,.row,.bub,.fl,.qcard{opacity:1!important;transform:none!important;animation:none!important}
+  .pane{position:relative;opacity:1;transform:none;display:none}.pane:last-child{display:block}
+  .nav,.progress,.help,#notes{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<main class="deck" id="deck" aria-label="Présentation Radar">
+
+<!-- 1 · NOM + accroche -->
+<section class="slide dark s1" aria-label="Diapositive 1 : Radar">
+  <div>
+    <span class="eyebrow">Projet final · Le Wagon AI Product Builder</span>
+    <h1>Radar</h1>
+    <p class="tag">Le radar des cas d’usage IA : chaque idée déposée en conversation devient une fiche qualifiée.</p>
+    <p class="hook">200 idées d’IA dans l’année.<br>Combien en <span>double</span> ? Combien à <span>haut risque</span> ?</p>
+  </div>
+  <div class="radar" role="img" aria-label="Écran radar où des idées apparaissent, deux d’entre elles signalées">
+    <div class="sweep"></div>
+    <div class="blip" style="left:30%;top:34%;animation-delay:.3s"></div>
+    <div class="blip hot" style="left:66%;top:28%;animation-delay:.6s"><i>haut risque ?</i></div>
+    <div class="blip" style="left:72%;top:62%;animation-delay:1.4s"></div>
+    <div class="blip hot" style="left:38%;top:70%;animation-delay:2.4s"><i>doublon ?</i></div>
+    <div class="blip" style="left:22%;top:56%;animation-delay:3.1s"></div>
+  </div>
+  <div class="foot"><span>Rémi Cornet · décembre 2026</span><span>Données fictives uniquement</span></div>
+  <aside class="notes"><b>0:00 – 0:30.</b> « Je m’appelle Rémi, et voici Radar. Dans une mutuelle, l’IA générative a déclenché un afflux d’idées. Une question simple : sur 200 idées, combien sont des doublons, et combien tombent dans le haut risque de l’AI Act ? Aujourd’hui, personne ne sait le dire vite. »</aside>
+</section>
+
+<!-- 2 · PROBLÈME en histoire -->
+<section class="slide" aria-label="Diapositive 2 : le problème">
+  <span class="eyebrow">Le problème</span>
+  <h2>L’histoire d’une idée qui se perd</h2>
+  <div class="story">
+    <div>
+      <div class="beat f" data-step="1"><time>Lundi 9 h</time><p><b>Claire</b>, gestionnaire, a une idée : faire lire les devis optiques par une IA. Elle l’envoie par mail.</p></div>
+      <div class="beat f" data-step="2"><time>Mois +1</time><p><b>Marc</b>, pilote du portefeuille IA, la retrouve dans un tableur de 47 lignes. Une autre équipe a proposé <b>la même chose</b>.</p></div>
+      <div class="beat f" data-step="3"><time>Mois +3</time><p>Une idée de <b>tri de CV</b> a démarré sans revue : c’est un cas <b>à haut risque</b> au sens de l’AI Act.</p></div>
+      <div class="beat f" data-step="4"><time>Et Claire ?</time><p>Elle ne sait toujours pas où en est son idée.</p></div>
+    </div>
+    <div class="pile" id="pile" aria-label="Tableur des idées">
+      <div class="hd"><span>idees_IA_v3_FINAL.xlsx</span><span>47 lignes</span></div>
+      <div class="row"><code>L12</code><span>Lecture auto des devis optiques</span><span class="chip warn d">doublon</span></div>
+      <div class="row"><code>L18</code><span>Résumé des réclamations</span><span></span></div>
+      <div class="row isrisk"><code>L23</code><span>Tri automatique des CV</span><span class="chip red r">haut risque</span></div>
+      <div class="row"><code>L31</code><span>Chatbot FAQ adhérents</span><span></span></div>
+      <div class="row isdup"><code>L39</code><span>IA pour analyser les devis lunettes</span><span class="chip warn d">doublon</span></div>
+      <div class="row isrisk"><code>L44</code><span>Score de tarification individuel</span><span class="chip red r">haut risque</span></div>
+    </div>
+  </div>
+  <p class="statement f" data-step="5"><b>Problème :</b> les idées IA arrivent en vrac, en double et sans avis de risque ; le pilote trie au lieu d’arbitrer, le porteur n’a aucun retour.</p>
+  <div class="foot"><span>Radar</span><span>2</span></div>
+  <aside class="notes"><b>0:30 – 1:30.</b> Raconter Claire puis Marc (avancer à chaque phrase). Au clic 2, les doublons s’allument dans le tableur ; au clic 3, les cas à haut risque. Terminer par l’énoncé du problème, lu tel quel.</aside>
+</section>
+
+<!-- 3 · SOLUTION -->
+<section class="slide" aria-label="Diapositive 3 : la solution">
+  <span class="eyebrow">La solution</span>
+  <h2>Avec Radar, Claire dépose son idée en parlant</h2>
+  <div class="path">
+    <div class="stp" data-n="1"><b>Converser</b>un assistant affine le besoin</div>
+    <div class="stp" data-n="2"><b>Valider la fiche</b>PRD et mesure de valeur</div>
+    <div class="stp" data-n="3"><b>Qualifier</b>doublons et risque AI Act</div>
+    <div class="stp" data-n="4"><b>Suivre</b>tableau de bord du porteur</div>
+  </div>
+  <div class="stage">
+    <div class="pane" data-pane="1">
+      <div class="chat">
+        <div class="bub u">J’aimerais qu’une IA lise les devis optiques reçus des adhérents.</div>
+        <div class="bub a">Qui traite ces devis aujourd’hui, et combien de temps prend chacun ?</div>
+        <div class="bub u">L’équipe prestations, environ 5 minutes par devis.</div>
+        <div class="bub alert">Un cas proche existe déjà : « Lecture auto des devis optiques ». Voulez-vous le compléter plutôt que d’en créer un nouveau ?</div>
+        <div class="bub a dots">Question 4 sur 7</div>
+      </div>
+    </div>
+    <div class="pane" data-pane="2">
+      <div class="fiche">
+        <div class="fl"><small>Problème</small><span>Saisie manuelle des devis optiques, 5 min par devis</span></div>
+        <div class="fl"><small>Utilisateurs</small><span>Équipe prestations</span></div>
+        <div class="fl"><small>Rôle de l’IA</small><span>Extraire montants et verres, proposer le remboursement</span></div>
+        <div class="fl"><small>Hypothèse de valeur</small><span>Moins de saisie, moins d’erreurs</span></div>
+        <div class="fl"><small>North Star</small><span>Devis traités sans ressaisie par mois</span></div>
+        <div class="fl"><small>KPI IA</small><span>Champs extraits justes ≥ 95 % (à confirmer)</span></div>
+        <div class="fl"><small>Garde-fou</small><span>Validation humaine avant remboursement</span></div>
+        <div class="fl"><small>Hors périmètre</small><span>Décision automatique de remboursement</span></div>
+      </div>
+    </div>
+    <div class="pane" data-pane="3">
+      <div class="qual">
+        <div class="qcard"><small>Doublon probable</small><div class="v">CU-001</div>similarité 0,86 (seuil 0,78)<div class="meter"><i style="--w:86%"></i></div></div>
+        <div class="qcard"><small>Risque AI Act pressenti</small><div class="v">Limité</div>transparence envers l’adhérent<br><span class="chip warn" style="margin-top:8px">indicatif, à valider</span></div>
+        <div class="qcard"><small>Fiche</small><div class="v">Traitée</div>écrite dans le backlog Airtable, indexée pour les prochaines comparaisons</div>
+      </div>
+    </div>
+    <div class="pane" data-pane="4">
+      <p style="font-size:20px;margin:0">Tableau de bord de Claire · « Mes idées »</p>
+      <div class="track"><div class="ok">Déposée</div><div class="ok">Qualifiée</div><div>En cours</div><div>Livrée</div></div>
+      <p style="font-size:18px;color:#cfe3dc;margin-top:24px">Marc, lui, voit tout le backlog, filtré par risque et par doublon, et arbitre.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Radar</span><span>3</span></div>
+  <aside class="notes"><b>1:30 – 2:30.</b> Rejouer l’histoire avec Radar, un clic par étape. Insister sur le clic 1 : l’assistant signale le doublon pendant la conversation. Clic 3 : le pré-classement est indicatif, validé par la conformité.</aside>
+</section>
+
+<!-- 4 · STACK -->
+<section class="slide" aria-label="Diapositive 4 : la stack technique">
+  <span class="eyebrow">La stack technique</span>
+  <h2>Six briques, trois appels à l’IA</h2>
+  <div class="archi">
+    <svg viewBox="0 0 860 470" role="img" aria-labelledby="aT aD">
+      <title id="aT">Architecture de Radar</title>
+      <desc id="aD">Le porteur utilise l’app Next.js sur Vercel, protégée par Supabase Auth. L’app converse avec OpenAI pour rédiger la fiche, l’enregistre dans Airtable puis appelle n8n. n8n vectorise la fiche avec OpenAI, cherche les voisins dans Supabase pgvector, classe le risque avec OpenAI et met à jour Airtable.</desc>
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#495e63"/></marker></defs>
+      <g stroke="#9ab6ac" stroke-width="2" fill="none" marker-end="url(#ar)">
+        <path d="M120 235H176"/><path d="M292 195V108"/><path d="M292 275V352"/><path d="M405 235H466"/>
+        <path d="M400 205C470 140 560 104 636 104"/><path d="M640 330C600 320 560 300 545 269"/>
+      </g>
+      <circle class="packet" r="8" fill="#f0a35e" style="offset-path:path('M60 235H292V380V235H535V160H748V330H545V265')"/>
+      <g class="nd" data-n="1"><rect x="0" y="205" width="120" height="60" rx="10" fill="#fffefa" stroke="#cdd8d3"/><text x="60" y="241" text-anchor="middle" font-weight="700" font-size="16">Porteur</text></g>
+      <g class="nd" data-n="1"><rect x="180" y="195" width="225" height="80" rx="12" fill="#192f38" stroke="#192f38"/><text x="292" y="229" text-anchor="middle" fill="#fff" font-weight="700" font-size="18">App Next.js</text><text x="292" y="252" text-anchor="middle" fill="#b0ead3" font-size="14">Vercel · contrôle des rôles</text></g>
+      <g class="nd" data-n="1"><rect x="200" y="40" width="185" height="64" rx="10" fill="#ddf1e9" stroke="#8fceb6"/><text x="292" y="69" text-anchor="middle" font-weight="700" font-size="16">Supabase Auth</text><text x="292" y="89" text-anchor="middle" font-size="13" fill="#495e63">comptes, sessions</text></g>
+      <g class="nd" data-n="2"><rect x="185" y="356" width="215" height="70" rx="10" fill="#ddf1e9" stroke="#8fceb6"/><text x="292" y="385" text-anchor="middle" font-weight="700" font-size="16">IA ① OpenAI</text><text x="292" y="406" text-anchor="middle" font-size="13" fill="#495e63">entretien → fiche JSON stricte</text></g>
+      <g class="nd" data-n="3"><rect x="470" y="205" width="130" height="60" rx="10" fill="#fffefa" stroke="#075e55" stroke-width="2"/><text x="535" y="233" text-anchor="middle" font-weight="700" font-size="16">Airtable</text><text x="535" y="252" text-anchor="middle" font-size="13" fill="#495e63">backlog</text></g>
+      <g class="nd" data-n="4"><rect x="640" y="60" width="216" height="300" rx="12" fill="#fffefa" stroke="#cdd8d3" stroke-dasharray="6 5"/>
+        <text x="748" y="88" text-anchor="middle" font-weight="700" font-size="16">n8n · qualification</text>
+        <g font-size="13.5"><rect x="654" y="102" width="188" height="38" rx="7" fill="#ddf1e9"/><text x="748" y="126" text-anchor="middle">Webhook à clé secrète</text>
+        <rect x="654" y="148" width="188" height="38" rx="7" fill="#ddf1e9"/><text x="748" y="172" text-anchor="middle">IA ② embedding OpenAI</text>
+        <rect x="654" y="194" width="188" height="38" rx="7" fill="#ddf1e9"/><text x="748" y="218" text-anchor="middle">Voisins pgvector ≥ 0,78</text>
+        <rect x="654" y="240" width="188" height="38" rx="7" fill="#ddf1e9"/><text x="748" y="264" text-anchor="middle">IA ③ risque AI Act</text>
+        <rect x="654" y="286" width="188" height="38" rx="7" fill="#ddf1e9"/><text x="748" y="310" text-anchor="middle">Mise à jour + indexation</text></g></g>
+      <text x="748" y="392" text-anchor="middle" font-size="13" fill="#495e63">Supabase pgvector · radar_index</text>
+    </svg>
+    <div class="why">
+      <div class="f" data-step="1"><b>Next.js · Vercel · Supabase Auth</b>Codé avec l’IA, déployé en un clic, droits vérifiés côté serveur.</div>
+      <div class="f" data-step="2"><b>OpenAI gpt-4o-mini</b>Sortie JSON imposée : la fiche a toujours la même forme.</div>
+      <div class="f" data-step="3"><b>Airtable</b>Backlog lisible par le pilote sans outil technique.</div>
+      <div class="f" data-step="4"><b>n8n + pgvector</b>Qualification visible nœud par nœud ; doublons trouvés par le sens, pas les mots.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Secrets uniquement côté serveur · offres gratuites ou d’essai</span><span>4</span></div>
+  <aside class="notes"><b>2:30 – 3:15.</b> Suivre le point orange : la fiche part de l’app, passe par l’IA, arrive dans Airtable puis dans n8n. Un clic par brique pour dire pourquoi ce choix.</aside>
+</section>
+
+<!-- 5 · DÉMO -->
+<section class="slide" aria-label="Diapositive 5 : démonstration">
+  <span class="eyebrow">Démo</span>
+  <h2>En direct, le parcours de Claire</h2>
+  <div class="browser">
+    <div class="bar"><i></i><i></i><i></i><span>radar-cas-usage-ia-le-wagon4.vercel.app</span></div>
+    <div class="scen">
+      <div class="sc f" data-step="1"><div class="n">1</div><h3>Se connecter</h3><p>Compte porteur : tableau de bord « Mes idées ».</p><span class="t">20 s</span></div>
+      <div class="sc f" data-step="2"><div class="n">2</div><h3>Déposer en parlant</h3><p>Idée de lecture des devis : l’assistant pose ses questions et signale le cas proche.</p><span class="t">50 s</span></div>
+      <div class="sc f" data-step="3"><div class="n">3</div><h3>Créer la fiche</h3><p>PRD et mesure de valeur, puis qualification n8n : doublon et risque.</p><span class="t">20 s</span></div>
+      <div class="sc f" data-step="4"><div class="n">4</div><h3>Vue du pilote</h3><p>Backlog filtré par risque, Kanban, changement de statut.</p><span class="t">20 s</span></div>
+    </div>
+  </div>
+  <div class="paste f" data-step="2"><small>Idée à coller pendant la démo</small>« J’aimerais qu’une IA lise les devis optiques envoyés par les adhérents pour éviter la ressaisie. »</div>
+  <div class="foot"><span>Vidéo de secours prête si la connexion lâche</span><span>5</span></div>
+  <aside class="notes"><b>3:15 – 4:35.</b> Basculer sur le navigateur, déjà connecté. Avoir l’idée de démo copiée dans le presse-papiers. Si le réseau ou l’API ralentit : lancer la vidéo de secours.</aside>
+</section>
+
+<!-- 6 · CONCLUSION -->
+<section class="slide dark" aria-label="Diapositive 6 : conclusion"
+  style="background-image:repeating-radial-gradient(circle at 100% 0,transparent 0 46px,#90cbbb12 47px 49px)">
+  <span class="eyebrow">Ce que Radar change</span>
+  <h2>Marc arbitre. Claire suit son idée.</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="v"><span class="count" data-to="1" data-prefix="&lt; ">0</span> min</div><p>de la fin de la conversation à la fiche qualifiée (cible)</p></div>
+    <div class="kpi"><div class="v"><span class="count" data-to="30">0</span></div><p>cas fictifs de test, dont 2 quasi-doublons et des cas à haut risque</p></div>
+    <div class="kpi"><div class="v"><span class="count" data-to="3">0</span> appels IA</div><p>entretien, recherche de doublons, pré-classement AI Act</p></div>
+  </div>
+  <div class="next">
+    <div class="f" data-step="1"><b>Mesurer</b>délai, complétude des fiches, doublons évités</div>
+    <div class="f" data-step="2"><b>Prioriser</b>score valeur × faisabilité × risque</div>
+    <div class="f" data-step="3"><b>Industrialiser</b>audit RGAA, revue conformité, pilote réel</div>
+  </div>
+  <p class="thanks f" data-step="4">Merci. Vos questions ?</p>
+  <div class="foot"><span>Radar · le radar des cas d’usage IA</span><span>6</span></div>
+  <aside class="notes"><b>4:35 – 5:00.</b> Boucler l’histoire : Marc arbitre au lieu de trier, Claire suit son idée. Trois prochaines étapes, puis questions. Garder l’annexe pour les questions sur les difficultés.</aside>
+</section>
+
+<!-- A · ANNEXE difficultés -->
+<section class="slide" aria-label="Annexe : difficultés et solutions">
+  <span class="eyebrow">Annexe · pour les questions du jury</span>
+  <h2 style="font-size:40px">Difficultés rencontrées, et comment je les ai surmontées</h2>
+  <table>
+    <thead><tr><th scope="col">Difficulté</th><th scope="col">Ce que j’ai fait</th><th scope="col">Leçon</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Softr : l’API ne crée ni page ni bloc, et le builder a monté une app sur la mauvaise base</th><td>Bascule vers une app Next.js codée avec l’IA et déployée sur Vercel</td><td>Changer d’outil vite plutôt que forcer</td></tr>
+      <tr><th scope="row">Doublons : le modèle seul ne les signalait pas toujours</th><td>Double contrôle : comparaison de mots dans l’app, puis recherche sémantique pgvector dans n8n</td><td>Ne pas tout confier au LLM</td></tr>
+      <tr><th scope="row">Limites des offres gratuites (jeton Airtable sans écriture, pas d’API n8n en essai, protection Vercel)</th><td>Configuration dans les interfaces, droits revus, accès public ouvert pour la démo</td><td>Lire les limites du plan avant de concevoir</td></tr>
+      <tr><th scope="row">Données personnelles et accessibilité dès un prototype</th><td>Rôles côté serveur, export et suppression du compte, contrastes vérifiés ; RGAA déclaré « non conforme » sans audit</td><td>Être honnête sur ce qui est prouvé</td></tr>
+      <tr><th scope="row">Clés API partagées pendant le développement</th><td>Secrets uniquement côté serveur, renouvellement des clés avant la soutenance</td><td>Hygiène des secrets dès le départ</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Radar</span><span>Annexe</span></div>
+  <aside class="notes">Ne pas présenter : à garder pour les questions. Raconter une difficulté en 3 temps : ce qui bloquait, ce que j’ai essayé, ce que j’ai appris.</aside>
+</section>
+
+</main>
+<div id="notes" role="note" aria-live="polite"></div>
+<p class="help">← → avancer · N notes · F plein écran</p>
+<nav class="nav" aria-label="Navigation">
+  <button type="button" id="prev" aria-label="Précédent">←</button>
+  <span id="count" aria-live="polite">1 / 7</span>
+  <button type="button" id="next" aria-label="Suivant">→</button>
+</nav>
+<script>
+(function(){
+  var S=[].slice.call(document.querySelectorAll('.slide')),i=0,step=0;
+  var count=document.getElementById('count'),bar=document.getElementById('progress'),notes=document.getElementById('notes');
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // per-slide step machines
+  function maxStep(s){
+    if(s.querySelector('[data-pane]'))return s.querySelectorAll('[data-pane]').length;
+    var m=0;s.querySelectorAll('.f[data-step]').forEach(function(e){m=Math.max(m,+e.dataset.step)});return m;
+  }
+  function render(){
+    var s=S[i];
+    s.querySelectorAll('.f[data-step]').forEach(function(e){e.classList.toggle('on',+e.dataset.step<=step)});
+    // slide 2 pile highlights
+    var pile=s.querySelector('#pile');
+    if(pile){pile.classList.toggle('dup',step>=2);pile.classList.toggle('risk',step>=3);}
+    // slide 3 panes
+    var panes=s.querySelectorAll('[data-pane]');
+    if(panes.length){var k=Math.max(1,step);
+      panes.forEach(function(p){p.classList.toggle('on',+p.dataset.pane===k)});
+      s.querySelectorAll('.stp').forEach(function(e,j){e.classList.toggle('cur',j+1===k);e.classList.toggle('done',j+1<k)});}
+    // slide 4 highlight nodes
+    if(s.querySelector('.nd')){s.querySelectorAll('.nd').forEach(function(n){n.classList.toggle('hl',+n.dataset.n===step)});}
+    bar.style.width=((i+1)/S.length*100)+'%';
+    count.textContent=(i+1)+' / '+S.length;
+    var n=s.querySelector('.notes');notes.innerHTML=n?n.innerHTML:'';
+  }
+  function counters(s){
+    s.querySelectorAll('.count').forEach(function(c){
+      var to=+c.dataset.to,pre=c.dataset.prefix||'';
+      if(reduce){c.textContent=pre+to;return}
+      var t0=null;function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1100);c.textContent=pre+Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)}
+      requestAnimationFrame(f);});
+  }
+  function go(n,st){
+    i=Math.max(0,Math.min(S.length-1,n));
+    S.forEach(function(s,k){s.classList.toggle('active',k===i);s.setAttribute('aria-hidden',k===i?'false':'true')});
+    step=st==='end'?maxStep(S[i]):(st||0);
+    if(S[i].querySelector('[data-pane]')&&step===0)step=1;
+    render();counters(S[i]);
+    if(history.replaceState)history.replaceState(null,'','#'+(i+1));
+  }
+  function next(){if(step<maxStep(S[i])){step++;render()}else if(i<S.length-1)go(i+1)}
+  function prev(){var min=S[i].querySelector('[data-pane]')?1:0;if(step>min){step--;render()}else if(i>0)go(i-1,'end')}
+  function fit(){var sc=Math.min(innerWidth/1280,(innerHeight-56)/720)*.97;S.forEach(function(s){s.style.transform='scale('+sc+')'})}
+  document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+  addEventListener('keydown',function(e){
+    if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+    if(['ArrowRight','PageDown',' '].indexOf(e.key)>-1){e.preventDefault();next()}
+    else if(['ArrowLeft','PageUp'].indexOf(e.key)>-1){e.preventDefault();prev()}
+    else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);
+    else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');
+    else if(e.key==='f'||e.key==='F'){if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();else document.exitFullscreen()}
+  });
+  addEventListener('resize',fit);fit();
+  go((parseInt(location.hash.slice(1),10)||1)-1);
+})();
+</script>
+</body>
+</html>
