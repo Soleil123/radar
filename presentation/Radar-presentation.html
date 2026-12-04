@@ -219,19 +219,19 @@ html.reduce .sweep,html.reduce .packet{display:none}
   <h2>L’histoire d’une idée qui se perd</h2>
   <div class="story">
     <div>
-      <div class="beat f" data-step="1"><time>Lundi 9 h</time><p><b>Claire</b>, gestionnaire, a une idée : faire lire les devis optiques par une IA. Elle l’envoie par mail.</p></div>
+      <div class="beat f" data-step="1"><time>Lundi 9 h</time><p><b>Claire</b>, gestionnaire, a une idée : faire trier par une IA les mails des adhérents. Elle l’envoie… par mail.</p></div>
       <div class="beat f" data-step="2"><time>Mois +1</time><p><b>Marc</b>, pilote du portefeuille IA, la retrouve dans un tableur de 47 lignes. Une autre équipe a proposé <b>la même chose</b>.</p></div>
       <div class="beat f" data-step="3"><time>Mois +3</time><p>Une idée de <b>tri de CV</b> a démarré sans revue : c’est un cas <b>à haut risque</b> au sens de l’AI Act.</p></div>
       <div class="beat f" data-step="4"><time>Et Claire ?</time><p>Elle ne sait toujours pas où en est son idée.</p></div>
     </div>
     <div class="pile" id="pile" aria-label="Tableur des idées">
       <div class="hd"><span>idees_IA_v3_FINAL.xlsx</span><span>47 lignes</span></div>
-      <div class="row"><code>L12</code><span>Lecture auto des devis optiques</span><span class="chip warn d">doublon</span></div>
+      <div class="row"><code>L12</code><span>Tri automatique des mails adhérents</span><span class="chip warn d">doublon</span></div>
       <div class="row"><code>L18</code><span>Résumé des réclamations</span><span></span></div>
-      <div class="row isrisk"><code>L23</code><span>Tri automatique des CV</span><span class="chip red r">haut risque</span></div>
+      <div class="row isrisk"><code>L23</code><span>Tri préalable des CV</span><span class="chip red r">haut risque</span></div>
       <div class="row"><code>L31</code><span>Chatbot FAQ adhérents</span><span></span></div>
-      <div class="row isdup"><code>L39</code><span>IA pour analyser les devis lunettes</span><span class="chip warn d">doublon</span></div>
-      <div class="row isrisk"><code>L44</code><span>Score de tarification individuel</span><span class="chip red r">haut risque</span></div>
+      <div class="row isdup"><code>L39</code><span>Tri des mails de la boîte réclamations</span><span class="chip warn d">doublon</span></div>
+      <div class="row isrisk"><code>L44</code><span>Tarification personnalisée santé</span><span class="chip red r">haut risque</span></div>
     </div>
   </div>
   <p class="statement f" data-step="5"><b>Problème :</b> les idées IA arrivent en vrac, en double et sans avis de risque ; le pilote trie au lieu d’arbitrer, le porteur n’a aucun retour.</p>
@@ -252,23 +252,23 @@ html.reduce .sweep,html.reduce .packet{display:none}
   <div class="stage">
     <div class="pane" data-pane="1">
       <div class="chat">
-        <div class="bub u">J’aimerais qu’une IA lise les devis optiques reçus des adhérents.</div>
-        <div class="bub a">Qui traite ces devis aujourd’hui, et combien de temps prend chacun ?</div>
-        <div class="bub u">L’équipe prestations, environ 5 minutes par devis.</div>
-        <div class="bub alert">Un cas proche existe déjà : « Lecture auto des devis optiques ». Voulez-vous le compléter plutôt que d’en créer un nouveau ?</div>
+        <div class="bub u">J’aimerais qu’une IA trie les mails des adhérents pour les envoyer à la bonne équipe.</div>
+        <div class="bub a">Qui fait ce tri aujourd’hui, et combien de mails par jour ?</div>
+        <div class="bub u">L’accueil, environ 400 mails par jour, triés à la main.</div>
+        <div class="bub alert">Un cas proche existe déjà : « Tri automatique des mails adhérents » (CU-001). Voulez-vous le compléter plutôt que d’en créer un nouveau ?</div>
         <div class="bub a dots">Question 4 sur 7</div>
       </div>
     </div>
     <div class="pane" data-pane="2">
       <div class="fiche">
-        <div class="fl"><small>Problème</small><span>Saisie manuelle des devis optiques, 5 min par devis</span></div>
-        <div class="fl"><small>Utilisateurs</small><span>Équipe prestations</span></div>
-        <div class="fl"><small>Rôle de l’IA</small><span>Extraire montants et verres, proposer le remboursement</span></div>
-        <div class="fl"><small>Hypothèse de valeur</small><span>Moins de saisie, moins d’erreurs</span></div>
-        <div class="fl"><small>North Star</small><span>Devis traités sans ressaisie par mois</span></div>
-        <div class="fl"><small>KPI IA</small><span>Champs extraits justes ≥ 95 % (à confirmer)</span></div>
-        <div class="fl"><small>Garde-fou</small><span>Validation humaine avant remboursement</span></div>
-        <div class="fl"><small>Hors périmètre</small><span>Décision automatique de remboursement</span></div>
+        <div class="fl"><small>Problème</small><span>Tri manuel d’environ 400 mails par jour</span></div>
+        <div class="fl"><small>Utilisateurs</small><span>Accueil et équipes métier destinataires</span></div>
+        <div class="fl"><small>Rôle de l’IA</small><span>Classer chaque mail par motif et proposer l’équipe</span></div>
+        <div class="fl"><small>Hypothèse de valeur</small><span>Réponse plus rapide à l’adhérent</span></div>
+        <div class="fl"><small>North Star</small><span>Mails routés sans reprise manuelle par mois</span></div>
+        <div class="fl"><small>KPI IA</small><span>Mails bien routés ≥ 90 % (à confirmer)</span></div>
+        <div class="fl"><small>Garde-fou</small><span>Mail douteux renvoyé au tri manuel</span></div>
+        <div class="fl"><small>Hors périmètre</small><span>Réponse automatique à l’adhérent</span></div>
       </div>
     </div>
     <div class="pane" data-pane="3">
@@ -335,12 +335,12 @@ html.reduce .sweep,html.reduce .packet{display:none}
     <div class="bar"><i></i><i></i><i></i><span>radar-cas-usage-ia-le-wagon4.vercel.app</span></div>
     <div class="scen">
       <div class="sc f" data-step="1"><div class="n">1</div><h3>Se connecter</h3><p>Compte porteur : tableau de bord « Mes idées ».</p><span class="t">20 s</span></div>
-      <div class="sc f" data-step="2"><div class="n">2</div><h3>Déposer en parlant</h3><p>Idée de lecture des devis : l’assistant pose ses questions et signale le cas proche.</p><span class="t">50 s</span></div>
+      <div class="sc f" data-step="2"><div class="n">2</div><h3>Déposer en parlant</h3><p>Idée de tri des mails : l’assistant pose ses questions et signale le cas proche.</p><span class="t">50 s</span></div>
       <div class="sc f" data-step="3"><div class="n">3</div><h3>Créer la fiche</h3><p>PRD et mesure de valeur, puis qualification n8n : doublon et risque.</p><span class="t">20 s</span></div>
       <div class="sc f" data-step="4"><div class="n">4</div><h3>Vue du pilote</h3><p>Backlog filtré par risque, Kanban, changement de statut.</p><span class="t">20 s</span></div>
     </div>
   </div>
-  <div class="paste f" data-step="2"><small>Idée à coller pendant la démo</small>« J’aimerais qu’une IA lise les devis optiques envoyés par les adhérents pour éviter la ressaisie. »</div>
+  <div class="paste f" data-step="2"><small>Idée à coller pendant la démo</small>« J’aimerais qu’une IA trie les mails des adhérents pour les envoyer directement à la bonne équipe. »</div>
   <div class="foot"><span>Vidéo de secours prête si la connexion lâche</span><span>5</span></div>
   <aside class="notes"><b>3:15 – 4:35.</b> Basculer sur le navigateur, déjà connecté. Avoir l’idée de démo copiée dans le presse-papiers. Si le réseau ou l’API ralentit : lancer la vidéo de secours.</aside>
 </section>

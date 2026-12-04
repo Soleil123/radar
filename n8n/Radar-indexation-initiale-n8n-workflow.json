@@ -1,0 +1,192 @@
+{
+  "name": "Radar - indexation initiale Airtable vers Supabase",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "seed-start",
+      "name": "Lancer manuellement",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.airtable.com/v0/appUP933Ou2xV0NVV/Backlog?pageSize=100",
+        "authentication": "genericCredentialType",
+        "options": {
+          "timeout": 15000
+        },
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "seed-list",
+      "name": "Airtable - lire les fiches",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "A1XX6U0f43oBsaa2",
+          "name": "Airtable PAT (Yamuto)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const res=$input.first().json;\nif (!Array.isArray(res.records)) throw new Error('Réponse Airtable invalide');\nif (res.offset) throw new Error('Plus de 100 fiches : implémenter la pagination Airtable avant indexation');\nconst rows=res.records.filter(r=>r.fields?.titre && r.fields?.description).map(r=>({airtable_record_id:r.id,id_metier:r.fields.id || null,titre:String(r.fields.titre),texte:[r.fields.titre,r.fields.description,r.fields.domaine || ''].join(' | ')}));\nif (!rows.length) throw new Error('Aucune fiche avec titre et description');\nreturn [{json:{rows,textes:rows.map(r=>r.texte)}}];"
+      },
+      "id": "seed-prepare",
+      "name": "Préparer le lot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "predefinedCredentialType",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:'text-embedding-3-small',input:$json.textes}) }}",
+        "options": {
+          "timeout": 60000
+        },
+        "nodeCredentialType": "openAiApi"
+      },
+      "id": "seed-embed",
+      "name": "OpenAI - vectoriser le lot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        200
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "NwsUevO3krt7JNpq",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows=$('Préparer le lot').first().json.rows;\nconst data=$input.first().json.data;\nif (!Array.isArray(data) || data.length!==rows.length) throw new Error('Nombre de vecteurs incorrect');\nconst sorted=data.slice().sort((a,b)=>a.index-b.index);\nif (sorted.some((v,i)=>v.index!==i || !Array.isArray(v.embedding) || v.embedding.length!==1536 || !v.embedding.every(Number.isFinite))) throw new Error('Dimension ou index du vecteur incorrect');\nreturn [{json:{index:rows.map((r,i)=>({airtable_record_id:r.airtable_record_id,id_metier:r.id_metier,titre:r.titre,embedding:sorted[i].embedding}))}}];"
+      },
+      "id": "seed-check",
+      "name": "Vérifier les vecteurs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://cugbulziwporqrdhptfl.supabase.co/rest/v1/radar_index?on_conflict=airtable_record_id",
+        "authentication": "predefinedCredentialType",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.index) }}",
+        "options": {
+          "timeout": 30000
+        },
+        "nodeCredentialType": "supabaseApi"
+      },
+      "id": "seed-save",
+      "name": "Supabase - indexer les fiches",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        200
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "C9pjEXwRpcRqf05l",
+          "name": "Supabase Radar"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Lancer manuellement": {
+      "main": [
+        [
+          {
+            "node": "Airtable - lire les fiches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable - lire les fiches": {
+      "main": [
+        [
+          {
+            "node": "Préparer le lot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer le lot": {
+      "main": [
+        [
+          {
+            "node": "OpenAI - vectoriser le lot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI - vectoriser le lot": {
+      "main": [
+        [
+          {
+            "node": "Vérifier les vecteurs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vérifier les vecteurs": {
+      "main": [
+        [
+          {
+            "node": "Supabase - indexer les fiches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
