@@ -173,7 +173,7 @@
         "authentication": "predefinedCredentialType",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({query_embedding:$json.embedding,seuil:0.78,nb:3,exclude_record_id:$('Lire la fiche').first().json.record_id}) }}",
+        "jsonBody": "={{ JSON.stringify({query_embedding:$json.embedding,seuil:0.80,nb:3,exclude_record_id:$('Lire la fiche').first().json.record_id}) }}",
         "options": {
           "timeout": 15000
         },
@@ -238,7 +238,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw=$input.first().json.choices?.[0]?.message?.content;\nlet risk;\ntry { risk=JSON.parse(String(raw).replace(/^```(?:json)?\\s*|\\s*```$/g,'').trim()); } catch { throw new Error('Pré-classement : réponse JSON invalide'); }\nconst allowed=['Minimal','Limité (transparence)','Haut risque à instruire','Inacceptable à instruire'];\nconst f=$('Lire la fiche').first().json;\nreturn [{json:{record_id:f.record_id,id_metier:f.id_metier,titre:f.titre,...$('Lire les doublons').first().json,risque_ia_act_pressenti:allowed.includes(risk.risque_ia_act_pressenti)?risk.risque_ia_act_pressenti:'Haut risque à instruire',justification_ia_act:typeof risk.justification_ia_act==='string'&&risk.justification_ia_act.trim()?risk.justification_ia_act.trim().slice(0,1000):'Revue humaine nécessaire.'}}];"
+        "jsCode": "const raw=$input.first().json.choices?.[0]?.message?.content;\nlet risk;\ntry { risk=JSON.parse(String(raw).replace(/^```(?:json)?\\s*|\\s*```$/g,'').trim()); } catch { throw new Error('Pré-classement : réponse JSON invalide'); }\nconst allowed=['Minimal','Limité (transparence)','Haut risque à instruire','Inacceptable à instruire'];\nconst f=$('Lire la fiche').first().json;\nreturn [{json:{record_id:f.record_id,id_metier:f.id_metier,titre:f.titre,...$('Lire les doublons').first().json,risque_ia_act_pressenti:allowed.includes(risk.risque_ia_act_pressenti)?risk.risque_ia_act_pressenti:'Haut risque à instruire',justification_ia_act:typeof risk.justification_ia_act==='string'&&risk.justification_ia_act.trim()?risk.justification_ia_act.trim().slice(0,1000):'Revue humaine nécessaire.'}}].map(i=>{const j=i.json;const fields={risque_ia_act_pressenti:j.risque_ia_act_pressenti,justification_ia_act:j.justification_ia_act,doublon_de:j.doublon_de||'',traitement:'Traité'};if(j.score_similarite!==null&&j.score_similarite!==undefined)fields.score_similarite=j.score_similarite;j.airtable_fields=fields;return i;});"
       },
       "id": "app-prepare",
       "name": "Préparer la mise à jour",
@@ -256,7 +256,7 @@
         "authentication": "genericCredentialType",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({typecast:true,fields:{risque_ia_act_pressenti:$json.risque_ia_act_pressenti,justification_ia_act:$json.justification_ia_act,doublon_de:$json.doublon_de || '',...($json.score_similarite === null ? {} : {score_similarite:$json.score_similarite}),traitement:'Traité'}}) }}",
+        "jsonBody": "={{ JSON.stringify({typecast:true,fields:$json.airtable_fields}) }}",
         "options": {
           "timeout": 15000
         },

@@ -273,8 +273,8 @@ html.reduce .sweep,html.reduce .packet{display:none}
     </div>
     <div class="pane" data-pane="3">
       <div class="qual">
-        <div class="qcard"><small>Doublon probable</small><div class="v">CU-001</div>similarité 0,86 (seuil 0,78)<div class="meter"><i style="--w:86%"></i></div></div>
-        <div class="qcard"><small>Risque AI Act pressenti</small><div class="v">Limité</div>transparence envers l’adhérent<br><span class="chip warn" style="margin-top:8px">indicatif, à valider</span></div>
+        <div class="qcard"><small>Doublon probable</small><div class="v">CU-001</div>similarité 0,84 (seuil 0,80)<div class="meter"><i style="--w:84%"></i></div></div>
+        <div class="qcard"><small>Risque AI Act pressenti</small><div class="v">Minimal</div>tri interne, sans décision sur l’adhérent<br><span class="chip warn" style="margin-top:8px">indicatif, à valider</span></div>
         <div class="qcard"><small>Fiche</small><div class="v">Traitée</div>écrite dans le backlog Airtable, indexée pour les prochaines comparaisons</div>
       </div>
     </div>
@@ -311,7 +311,7 @@ html.reduce .sweep,html.reduce .packet{display:none}
         <text x="748" y="88" text-anchor="middle" font-weight="700" font-size="16">n8n · qualification</text>
         <g font-size="13.5"><rect x="654" y="102" width="188" height="38" rx="7" fill="#ddf1e9"/><text x="748" y="126" text-anchor="middle">Webhook à clé secrète</text>
         <rect x="654" y="148" width="188" height="38" rx="7" fill="#ddf1e9"/><text x="748" y="172" text-anchor="middle">IA ② embedding OpenAI</text>
-        <rect x="654" y="194" width="188" height="38" rx="7" fill="#ddf1e9"/><text x="748" y="218" text-anchor="middle">Voisins pgvector ≥ 0,78</text>
+        <rect x="654" y="194" width="188" height="38" rx="7" fill="#ddf1e9"/><text x="748" y="218" text-anchor="middle">Voisins pgvector ≥ 0,80</text>
         <rect x="654" y="240" width="188" height="38" rx="7" fill="#ddf1e9"/><text x="748" y="264" text-anchor="middle">IA ③ risque AI Act</text>
         <rect x="654" y="286" width="188" height="38" rx="7" fill="#ddf1e9"/><text x="748" y="310" text-anchor="middle">Mise à jour + indexation</text></g></g>
       <text x="748" y="392" text-anchor="middle" font-size="13" fill="#495e63">Supabase pgvector · radar_index</text>
@@ -351,9 +351,9 @@ html.reduce .sweep,html.reduce .packet{display:none}
   <span class="eyebrow">Ce que Radar change</span>
   <h2>Marc arbitre. Claire suit son idée.</h2>
   <div class="kpis">
-    <div class="kpi"><div class="v"><span class="count" data-to="1" data-prefix="&lt; ">0</span> min</div><p>de la fin de la conversation à la fiche qualifiée (cible)</p></div>
-    <div class="kpi"><div class="v"><span class="count" data-to="30">0</span></div><p>cas fictifs de test, dont 2 quasi-doublons et des cas à haut risque</p></div>
-    <div class="kpi"><div class="v"><span class="count" data-to="3">0</span> appels IA</div><p>entretien, recherche de doublons, pré-classement AI Act</p></div>
+    <div class="kpi"><div class="v"><span class="count" data-to="2">0</span>/2</div><p>quasi-doublons du jeu de test détectés, sans faux doublon une fois le seuil calibré</p></div>
+    <div class="kpi"><div class="v"><span class="count" data-to="2">0</span>/2</div><p>cas à haut risque (tri de CV, tarification santé) signalés « à instruire »</p></div>
+    <div class="kpi"><div class="v">&lt; <span class="count" data-to="5">0</span> s</div><p>pour qualifier une fiche dans n8n (15 exécutions mesurées : 3,8 à 4,8 s)</p></div>
   </div>
   <div class="next">
     <div class="f" data-step="1"><b>Mesurer</b>délai, complétude des fiches, doublons évités</div>
@@ -373,6 +373,7 @@ html.reduce .sweep,html.reduce .packet{display:none}
     <thead><tr><th scope="col">Difficulté</th><th scope="col">Ce que j’ai fait</th><th scope="col">Leçon</th></tr></thead>
     <tbody>
       <tr><th scope="row">Softr : l’API ne crée ni page ni bloc, et le builder a monté une app sur la mauvaise base</th><td>Bascule vers une app Next.js codée avec l’IA et déployée sur Vercel</td><td>Changer d’outil vite plutôt que forcer</td></tr>
+      <tr><th scope="row">Un faux doublon à 0,785 (tarification ≠ scoring santé)</th><td>Test sur le jeu de données, seuil relevé de 0,78 à 0,80 : 2 vrais doublons gardés (0,84 et 0,90)</td><td>Calibrer sur des cas réels</td></tr>
       <tr><th scope="row">Doublons : le modèle seul ne les signalait pas toujours</th><td>Double contrôle : comparaison de mots dans l’app, puis recherche sémantique pgvector dans n8n</td><td>Ne pas tout confier au LLM</td></tr>
       <tr><th scope="row">Limites des offres gratuites (jeton Airtable sans écriture, pas d’API n8n en essai, protection Vercel)</th><td>Configuration dans les interfaces, droits revus, accès public ouvert pour la démo</td><td>Lire les limites du plan avant de concevoir</td></tr>
       <tr><th scope="row">Données personnelles et accessibilité dès un prototype</th><td>Rôles côté serveur, export et suppression du compte, contrastes vérifiés ; RGAA déclaré « non conforme » sans audit</td><td>Être honnête sur ce qui est prouvé</td></tr>
@@ -380,7 +381,7 @@ html.reduce .sweep,html.reduce .packet{display:none}
     </tbody>
   </table>
   <div class="foot"><span>Radar</span><span>Annexe</span></div>
-  <aside class="notes">Ne pas présenter : à garder pour les questions. Raconter une difficulté en 3 temps : ce qui bloquait, ce que j’ai essayé, ce que j’ai appris.</aside>
+  <aside class="notes">Ne pas présenter : à garder pour les questions. Autres exemples vécus : à l’import dans n8n, le chemin du webhook était régénéré, d’où une erreur 404 jusqu’à sa correction ; le classement IA Act varie parfois d’un appel à l’autre sur les cas limites (congés : haut risque puis minimal), d’où « indicatif, à valider ». Raconter une difficulté en 3 temps : ce qui bloquait, ce que j’ai essayé, ce que j’ai appris.</aside>
 </section>
 
 </main>

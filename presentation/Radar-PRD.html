@@ -116,7 +116,7 @@ footer{margin:3rem 0 2rem;color:var(--muted);font-size:.9rem;border-top:1px soli
   <li>Le porteur se connecte et voit ses idées avec leur avancement (Déposée, Qualifiée, En cours ou Rejetée, Livrée).</li>
   <li>Il décrit son idée à un assistant qui pose 6 à 8 questions et signale un cas proche déjà au backlog.</li>
   <li>L’assistant propose la fiche : PRD et mesure de valeur ; le porteur la corrige puis la crée.</li>
-  <li>n8n cherche les doublons par similarité (seuil 0,78) et propose un pré-classement AI Act justifié.</li>
+  <li>n8n cherche les doublons par similarité (seuil 0,80, calibré sur le jeu de test) et propose un pré-classement AI Act justifié.</li>
   <li>Le pilote consulte le backlog filtrable et le Kanban, puis change le statut.</li>
 </ol>
 <p>Test de réussite sur les 30 cas fictifs : les 2 quasi-doublons volontaires sont détectés, un cas sans voisin ne l’est pas, et les cas de tarification, de scoring et de tri de CV ressortent à haut risque.</p>
