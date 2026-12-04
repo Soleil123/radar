@@ -31,6 +31,15 @@ tbody th{font-weight:650;width:22%}
 .callout{background:var(--ink);color:#f2f7f5;border-radius:.6rem;padding:1.2rem 1.4rem;border-top:.3rem solid #8fceb6}
 .callout strong{color:#b0ead3}
 .note{color:var(--muted);font-size:.92rem}
+.badge{display:inline-block;font-size:.75rem;font-weight:700;padding:.05rem .5rem;border-radius:1rem;background:var(--light);color:var(--accent);white-space:nowrap}
+.badge.p1{background:#fde9d3;color:#8a4300}.badge.p2{background:#e8e6f6;color:#3e3780}
+.archi{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.8rem;margin:1.2rem 0;padding:0;list-style:none}
+.archi li{background:var(--surface);border:1px solid var(--line);border-top:.3rem solid var(--accent);border-radius:.5rem;padding:.8rem .9rem;font-size:.92rem}
+.archi strong{display:block;font-size:1rem}
+.flux{background:var(--surface);border:1px solid var(--line);border-radius:.6rem;padding:1rem 1.4rem;font-size:.95rem}
+.flux ol{margin:.3rem 0 0;padding-left:1.3rem}
+code{font-size:.9em}
+table.roadmap tbody th{width:7rem}
 footer{margin:3rem 0 2rem;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:1rem}
 @media print{header{background:#fff;color:var(--ink)}.eyebrow,.meta{color:var(--accent)}nav.toc{display:none}h2{break-after:avoid}table{break-inside:avoid}}
 @media (max-width:40rem){nav.toc ol{columns:1}table{font-size:.88rem}}
@@ -41,9 +50,9 @@ footer{margin:3rem 0 2rem;color:var(--muted);font-size:.9rem;border-top:1px soli
 <header>
   <div class="wrap">
     <span class="mark" aria-hidden="true">R</span>
-    <span class="eyebrow">Product Requirements Document · Challenge « From Idea to Product Brief »</span>
+    <span class="eyebrow">Product Requirements Document · Le Wagon AI Product Builder, projet final</span>
     <h1>PRD · Radar des cas d’usage IA</h1>
-    <p class="meta">Rémi Cornet · mis à jour le <time datetime="2026-12-03">3 décembre 2026</time> · données fictives uniquement</p>
+    <p class="meta">Rémi Cornet · version 2, mise à jour le <time datetime="2026-12-04">4 décembre 2026</time> · données fictives uniquement</p>
   </div>
 </header>
 <main id="contenu" class="wrap">
@@ -55,7 +64,13 @@ footer{margin:3rem 0 2rem;color:var(--muted);font-size:.9rem;border-top:1px soli
     <li><a href="#marche">Tour du marché</a></li>
     <li><a href="#solution">Concept de solution</a></li>
     <li><a href="#ia">Cas d’usage IA et rôle stratégique</a></li>
-    <li><a href="#risques">Premiers risques</a></li>
+    <li><a href="#mvp">Fonctionnalités du MVP</a></li>
+    <li><a href="#architecture">Architecture et stack</a></li>
+    <li><a href="#garde-fous">Garde-fous de l’IA et évaluation</a></li>
+    <li><a href="#kpi">Indicateurs de succès</a></li>
+    <li><a href="#exigences">Exigences non fonctionnelles</a></li>
+    <li><a href="#risques">Risques</a></li>
+    <li><a href="#roadmap">Feuille de route et questions ouvertes</a></li>
     <li><a href="#hors">Hors périmètre</a></li>
     <li><a href="#sources">Sources</a></li>
   </ol>
@@ -140,7 +155,113 @@ footer{margin:3rem 0 2rem;color:var(--muted);font-size:.9rem;border-top:1px soli
   <li>Organisation : un inventaire des usages IA prêt pour la revue de conformité.</li>
 </ul>
 
-<h2 id="risques">Premiers risques</h2>
+<h2 id="mvp">Fonctionnalités du MVP</h2>
+<p>Le prototype en ligne couvre tout le parcours du concept, plus les outils du pilote ajoutés après les premiers tests. Priorités : <span class="badge">P0</span> livré dans le prototype, <span class="badge p1">P1</span> prochaine version, <span class="badge p2">P2</span> plus tard (voir la <a href="#roadmap">feuille de route</a>).</p>
+<table>
+  <caption>User stories livrées (P0)</caption>
+  <thead><tr><th scope="col">En tant que…</th><th scope="col">je veux…</th><th scope="col">afin de…</th><th scope="col">Écran</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Porteur</th><td>créer un compte et me connecter</td><td>retrouver mes idées</td><td>Connexion, inscription</td></tr>
+    <tr><th scope="row">Porteur</th><td>décrire mon idée à un assistant qui me pose les bonnes questions</td><td>la formuler sans connaître le format PRD</td><td>Nouvelle idée</td></tr>
+    <tr><th scope="row">Porteur</th><td>être prévenu qu’un cas proche existe déjà</td><td>éviter un doublon avant même le dépôt</td><td>Nouvelle idée</td></tr>
+    <tr><th scope="row">Porteur</th><td>relire une fiche lisible (problème, solution, cadre, KPI) et la corriger avant de la créer</td><td>garder la main sur ce qui est déposé</td><td>Nouvelle idée</td></tr>
+    <tr><th scope="row">Porteur</th><td>suivre l’avancement de mes idées</td><td>ne plus relancer le pilote</td><td>Mes idées, fiche</td></tr>
+    <tr><th scope="row">Porteur</th><td>exporter mes données et supprimer mon compte</td><td>exercer mes droits RGPD</td><td>Mon compte</td></tr>
+    <tr><th scope="row">Pilote</th><td>voir chaque nouvelle fiche qualifiée automatiquement (doublon, risque AI Act)</td><td>passer du tri à l’arbitrage</td><td>Fiche, Backlog</td></tr>
+    <tr><th scope="row">Pilote</th><td>filtrer le backlog par domaine, statut, risque, doublon, traitement</td><td>trouver vite ce qui est à arbitrer</td><td>Backlog</td></tr>
+    <tr><th scope="row">Pilote</th><td>sélectionner plusieurs fiches et leur appliquer une action (statut, requalification, remise « à traiter », export CSV)</td><td>traiter le backlog par lots</td><td>Backlog</td></tr>
+    <tr><th scope="row">Pilote</th><td>faire avancer les fiches dans un Kanban</td><td>voir le flux d’un coup d’œil</td><td>Kanban</td></tr>
+    <tr><th scope="row">Pilote</th><td>suivre les indicateurs du portefeuille et la liste « à arbitrer en priorité »</td><td>piloter et rendre compte</td><td>Pilotage</td></tr>
+    <tr><th scope="row">Pilote</th><td>importer un backlog existant en CSV</td><td>reprendre l’historique du tableur</td><td>Import</td></tr>
+  </tbody>
+</table>
+<p><strong>Rôles.</strong> Un porteur ne voit que ses propres fiches ; le pilote (adresses listées dans la configuration du serveur) voit tout, y compris l’e-mail du porteur. Les contrôles sont faits côté serveur, pas seulement dans l’interface.</p>
+
+<h2 id="architecture">Architecture et stack</h2>
+<ul class="archi" aria-label="Briques de l’architecture">
+  <li><strong>Next.js sur Vercel</strong>Interface, règles d’accès, appels à l’assistant ; aucun secret côté navigateur</li>
+  <li><strong>Supabase</strong>Comptes et sessions ; index vectoriel pgvector des fiches</li>
+  <li><strong>Airtable</strong>Backlog des cas d’usage, source de vérité lisible par le métier</li>
+  <li><strong>OpenAI</strong>Entretien et rédaction de la fiche ; embeddings ; pré-classement AI Act</li>
+  <li><strong>n8n Cloud</strong>Workflow de qualification déclenché à chaque dépôt</li>
+</ul>
+<div class="flux">
+  <strong>Flux d’un dépôt</strong>
+  <ol>
+    <li>Le porteur converse avec l’assistant dans l’app ; le modèle (gpt-4o-mini, sortie JSON strict) pose ses questions puis rédige la fiche.</li>
+    <li>Le porteur valide ; l’app crée la fiche dans Airtable, puis appelle le webhook n8n, protégé par une clé secrète dans l’en-tête.</li>
+    <li>n8n relit la fiche, calcule son embedding (text-embedding-3-small) et cherche les voisins dans Supabase (fonction <code>match_radar</code>, seuil 0,80).</li>
+    <li>n8n demande au modèle un niveau de risque AI Act justifié, puis écrit doublon, score et risque dans Airtable.</li>
+    <li>La fiche apparaît qualifiée dans le backlog et le tableau de bord du pilote, en moins de 5 secondes.</li>
+  </ol>
+</div>
+<table>
+  <caption>Pourquoi ces choix</caption>
+  <thead><tr><th scope="col">Brique</th><th scope="col">Raison du choix</th><th scope="col">Alternative écartée</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Next.js + Vercel</th><td>App codée avec l’IA, rôles et secrets gérés côté serveur, déploiement en une commande</td><td>Softr : l’API ne crée ni pages ni blocs, et l’app était branchée sur la mauvaise base</td></tr>
+    <tr><th scope="row">Airtable</th><td>Le pilote garde une vue tableur familière, importe son historique et corrige à la main</td><td>Tout dans Supabase : plus robuste, mais moins accessible au métier</td></tr>
+    <tr><th scope="row">Supabase</th><td>Authentification prête à l’emploi et pgvector dans la même base gratuite</td><td>Base vectorielle dédiée : un service de plus à sécuriser</td></tr>
+    <tr><th scope="row">n8n</th><td>La qualification reste visible et modifiable sans toucher au code ; vu en formation</td><td>Tout coder dans l’app : plus rapide à exécuter, moins lisible pour un non-développeur</td></tr>
+    <tr><th scope="row">OpenAI</th><td>Sortie JSON strict pour la fiche, embeddings peu coûteux ; clé fournie par la formation</td><td>Modèle local : impossible sur un poste sans droits administrateur</td></tr>
+  </tbody>
+</table>
+
+<h2 id="garde-fous">Garde-fous de l’IA et évaluation</h2>
+<table>
+  <caption>Garde-fous en place</caption>
+  <thead><tr><th scope="col">Risque</th><th scope="col">Garde-fou</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Chiffres inventés</th><td>Toute valeur non donnée par le porteur est marquée « (à confirmer) » et surlignée dans la fiche ; le porteur relit avant de créer</td></tr>
+    <tr><th scope="row">Fiche jamais rédigée</th><td>Si le modèle annonce le PRD sans le fournir, ou après 8 réponses du porteur, le serveur relance l’appel en exigeant la fiche ; bouton « Rédiger la fiche maintenant » dès 3 réponses</td></tr>
+    <tr><th scope="row">Doublon manqué</th><td>Double contrôle : comparaison de mots dans l’app pendant la conversation, puis recherche sémantique pgvector dans n8n</td></tr>
+    <tr><th scope="row">Faux doublon</th><td>Seuil de similarité calibré à 0,80 sur le jeu de test ; le pilote voit le score et tranche</td></tr>
+    <tr><th scope="row">Mauvais classement AI Act</th><td>Classement présenté comme « pressenti », avec justification ; les niveaux élevés sont « à instruire » par la conformité, jamais décidés par l’IA</td></tr>
+    <tr><th scope="row">Abus et coûts</th><td>Réservé aux comptes connectés ; 20 messages de 1 500 caractères au plus par conversation ; requalification groupée limitée à 20 fiches</td></tr>
+  </tbody>
+</table>
+<table>
+  <caption>Résultats des tests (3 et 4 décembre 2026, données fictives)</caption>
+  <thead><tr><th scope="col">Test</th><th scope="col">Résultat</th><th scope="col">Lecture</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Quasi-doublons volontaires</th><td>2 sur 2 détectés : CU-029 ↔ CU-001 (0,838), CU-030 ↔ CU-017 (0,901)</td><td>Objectif atteint</td></tr>
+    <tr><th scope="row">Faux doublon</th><td>CU-009 ↔ CU-010 à 0,785 (tarification ≠ scoring santé), écarté en passant le seuil de 0,78 à 0,80</td><td>Marge faible : à surveiller sur des données réelles</td></tr>
+    <tr><th scope="row">Cas à haut risque</th><td>2 sur 2 classés « haut risque à instruire » (CU-014, CU-009)</td><td>Objectif atteint</td></tr>
+    <tr><th scope="row">Stabilité du classement</th><td>Un cas limite (CU-016) a changé de niveau entre deux passages</td><td>Justifie la validation humaine</td></tr>
+    <tr><th scope="row">Délai de qualification</th><td>3,8 à 4,8 secondes de bout en bout</td><td>Objectif (moins d’une minute) atteint</td></tr>
+  </tbody>
+</table>
+
+<h2 id="kpi">Indicateurs de succès</h2>
+<div class="callout"><p style="margin:0"><strong>North Star.</strong> Nombre d’idées arrivées au pilote prêtes à arbitrer chaque mois, c’est-à-dire avec une fiche complète, une vérification de doublon et un risque pressenti.</p></div>
+<table>
+  <caption>Indicateurs produit et IA</caption>
+  <thead><tr><th scope="col">Indicateur</th><th scope="col">Cible</th><th scope="col">Où le mesurer</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Part des fiches qualifiées par n8n</th><td>100 %</td><td>Pilotage, tuile « Qualifiées »</td></tr>
+    <tr><th scope="row">Part des dépôts faits avec l’assistant (PRD présent)</th><td>80 %</td><td>Pilotage, tuile « Dépôts avec PRD »</td></tr>
+    <tr><th scope="row">Doublons probables repérés avant arbitrage</th><td>Tous les quasi-doublons du jeu de test</td><td>Pilotage et filtre « doublons » du backlog</td></tr>
+    <tr><th scope="row">Cas à risque élevé signalés à l’entrée</th><td>Tous les cas de tarification, scoring, tri de CV</td><td>Pilotage, tuile « Risque élevé »</td></tr>
+    <tr><th scope="row">Délai entre dépôt et fiche qualifiée</th><td>Moins d’une minute</td><td>Exécutions n8n</td></tr>
+    <tr><th scope="row">Taux d’abandon de la conversation</th><td>Moins de 20 %</td><td>Non mesuré : à instrumenter (<span class="badge p1">P1</span>)</td></tr>
+    <tr><th scope="row">Délai entre dépôt et arbitrage</th><td>Moins de 2 semaines</td><td>Non mesuré : date de changement de statut à ajouter (<span class="badge p1">P1</span>)</td></tr>
+  </tbody>
+</table>
+<p class="note">Cibles posées comme hypothèses : aucune mesure réelle n’existe avant un pilote avec de vrais porteurs.</p>
+
+<h2 id="exigences">Exigences non fonctionnelles</h2>
+<table>
+  <thead><tr><th scope="col">Domaine</th><th scope="col">Exigence et état</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Sécurité</th><td>Clés API uniquement côté serveur ; rôles vérifiés à chaque action ; identifiants de fiche validés ; webhook n8n protégé par clé ; export CSV neutralisant les formules. Clés partagées pendant le développement à renouveler avant la soutenance.</td></tr>
+    <tr><th scope="row">RGPD</th><td>Données minimales (e-mail, idées) ; conversations non conservées ; avertissement de ne pas saisir de données personnelles ; export et suppression du compte ; pages confidentialité et mentions légales.</td></tr>
+    <tr><th scope="row">Accessibilité</th><td>Contrastes vérifiés, navigation au clavier, libellés des cases et formulaires ; déclaration RGAA « non conforme » faute d’audit.</td></tr>
+    <tr><th scope="row">Performance</th><td>Réponse de l’assistant en quelques secondes ; qualification en moins de 5 secondes.</td></tr>
+    <tr><th scope="row">Coût</th><td>Offres gratuites ou d’essai ; l’essai n8n Cloud est limité dans le temps, l’export des workflows est conservé dans le projet.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="risques">Risques</h2>
 <ul>
   <li><strong>Données</strong> : 30 cas fictifs seulement ; le seuil de similarité calibré dessus peut ne pas tenir sur des idées réelles, plus variées. L’index vectoriel doit être rempli avant la première détection.</li>
   <li><strong>Limites du modèle</strong> : le classement AI Act peut se tromper sur des cas limites ; il reste indicatif et validé par la conformité.</li>
@@ -149,16 +270,38 @@ footer{margin:3rem 0 2rem;color:var(--muted);font-size:.9rem;border-top:1px soli
   <li><strong>Accessibilité</strong> : conformité RGAA non démontrée tant qu’aucun audit n’a eu lieu.</li>
 </ul>
 
+<h2 id="roadmap">Feuille de route et questions ouvertes</h2>
+<table class="roadmap">
+  <thead><tr><th scope="col">Priorité</th><th scope="col">Évolution</th><th scope="col">Pourquoi</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><span class="badge p1">P1</span></th><td>Historique des statuts avec dates</td><td>Mesurer le délai d’arbitrage, indicateur clé du pilote</td></tr>
+    <tr><th scope="row"><span class="badge p1">P1</span></th><td>Notification du porteur à chaque changement de statut</td><td>Tenir la promesse « suivre sans relancer »</td></tr>
+    <tr><th scope="row"><span class="badge p1">P1</span></th><td>Fusion de deux fiches en doublon</td><td>Aujourd’hui le pilote rejette l’une à la main</td></tr>
+    <tr><th scope="row"><span class="badge p1">P1</span></th><td>Recalibrer le seuil sur 100 idées réelles</td><td>Le seuil de 0,80 n’est validé que sur 30 cas fictifs</td></tr>
+    <tr><th scope="row"><span class="badge p2">P2</span></th><td>Circuit de validation avec la conformité (avis sur le risque AI Act)</td><td>Passer du « pressenti » au classement validé</td></tr>
+    <tr><th scope="row"><span class="badge p2">P2</span></th><td>Score de priorisation (valeur, effort, risque)</td><td>Aider l’arbitrage une fois les volumes réels connus</td></tr>
+    <tr><th scope="row"><span class="badge p2">P2</span></th><td>Connexion avec l’annuaire de l’entreprise (SSO)</td><td>Supprimer la création de compte</td></tr>
+    <tr><th scope="row"><span class="badge p2">P2</span></th><td>Audit RGAA et hébergement des données en Europe</td><td>Condition d’un déploiement réel</td></tr>
+  </tbody>
+</table>
+<p><strong>Questions ouvertes.</strong></p>
+<ul>
+  <li>Combien d’idées par mois, et combien de temps le pilote passe-t-il réellement à les trier aujourd’hui ?</li>
+  <li>La conformité accepte-t-elle un pré-classement par IA comme point d’entrée de son analyse ?</li>
+  <li>Les porteurs acceptent-ils de converser 5 minutes plutôt que de remplir un formulaire ?</li>
+  <li>Airtable reste-t-il la source de vérité au-delà du pilote, ou faut-il tout regrouper dans une seule base ?</li>
+</ul>
+
 <h2 id="hors">Hors périmètre</h2>
 <ul>
   <li>Données réelles et connexion aux outils internes de la mutuelle.</li>
   <li>Avis juridique : le pré-classement ne remplace pas l’analyse de la conformité.</li>
-  <li>Circuit de validation à plusieurs niveaux et notifications.</li>
-  <li>Score de priorisation automatique et suivi chiffré des KPI après livraison.</li>
+  <li>Dans ce prototype : circuit de validation à plusieurs niveaux et notifications (prévus dans la <a href="#roadmap">feuille de route</a>).</li>
+  <li>Suivi chiffré des KPI d’un cas d’usage après sa livraison.</li>
 </ul>
 
 <h2 id="sources">Sources</h2>
-<p class="note">Pages consultées le 3 décembre 2026.</p>
+<p class="note">Pages consultées le 3 décembre 2026. Résultats de tests : exécutions n8n des 3 et 4 décembre 2026.</p>
 <ul>
   <li><a href="https://www.atlassian.com/software/jira/product-discovery/pricing">Atlassian, tarifs de Jira Product Discovery</a></li>
   <li><a href="https://help.ideascale.com/idea-duplicate-detection-tool">IdeaScale, outil de détection des doublons</a></li>

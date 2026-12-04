@@ -337,12 +337,12 @@ html.reduce .sweep,html.reduce .packet{display:none}
       <div class="sc f" data-step="1"><div class="n">1</div><h3>Se connecter</h3><p>Compte porteur : tableau de bord « Mes idées ».</p><span class="t">20 s</span></div>
       <div class="sc f" data-step="2"><div class="n">2</div><h3>Déposer en parlant</h3><p>Idée de tri des mails : l’assistant pose ses questions et signale le cas proche.</p><span class="t">50 s</span></div>
       <div class="sc f" data-step="3"><div class="n">3</div><h3>Créer la fiche</h3><p>PRD et mesure de valeur, puis qualification n8n : doublon et risque.</p><span class="t">20 s</span></div>
-      <div class="sc f" data-step="4"><div class="n">4</div><h3>Vue du pilote</h3><p>Backlog filtré par risque, Kanban, changement de statut.</p><span class="t">20 s</span></div>
+      <div class="sc f" data-step="4"><div class="n">4</div><h3>Vue du pilote</h3><p>Pilotage : indicateurs et cas à arbitrer. Backlog : sélection multiple, statut changé en un clic.</p><span class="t">20 s</span></div>
     </div>
   </div>
   <div class="paste f" data-step="2"><small>Idée à coller pendant la démo</small>« J’aimerais qu’une IA trie les mails des adhérents pour les envoyer directement à la bonne équipe. »</div>
   <div class="foot"><span>Vidéo de secours prête si la connexion lâche</span><span>5</span></div>
-  <aside class="notes"><b>3:15 – 4:35.</b> Basculer sur le navigateur, déjà connecté. Avoir l’idée de démo copiée dans le presse-papiers. Si le réseau ou l’API ralentit : lancer la vidéo de secours.</aside>
+  <aside class="notes"><b>3:15 – 4:35.</b> Basculer sur le navigateur, déjà connecté (compte porteur ; compte pilote dans une fenêtre privée). Avoir l’idée de démo copiée dans le presse-papiers. Si le réseau ou l’API ralentit : lancer la vidéo de secours.</aside>
 </section>
 
 <!-- 6 · CONCLUSION -->
@@ -372,16 +372,16 @@ html.reduce .sweep,html.reduce .packet{display:none}
   <table>
     <thead><tr><th scope="col">Difficulté</th><th scope="col">Ce que j’ai fait</th><th scope="col">Leçon</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Softr : l’API ne crée ni page ni bloc, et le builder a monté une app sur la mauvaise base</th><td>Bascule vers une app Next.js codée avec l’IA et déployée sur Vercel</td><td>Changer d’outil vite plutôt que forcer</td></tr>
+      <tr><th scope="row">Softr : l’API ne crée ni page ni bloc</th><td>Bascule vers une app Next.js codée avec l’IA et déployée sur Vercel</td><td>Changer d’outil vite plutôt que forcer</td></tr>
       <tr><th scope="row">Un faux doublon à 0,785 (tarification ≠ scoring santé)</th><td>Test sur le jeu de données, seuil relevé de 0,78 à 0,80 : 2 vrais doublons gardés (0,84 et 0,90)</td><td>Calibrer sur des cas réels</td></tr>
+      <tr><th scope="row">L’agent annonçait « voici le PRD »… sans jamais l’envoyer</th><td>Le serveur détecte l’annonce et relance en exigeant la fiche ; bouton « Rédiger la fiche maintenant »</td><td>Vérifier la sortie, pas la promesse du modèle</td></tr>
       <tr><th scope="row">Doublons : le modèle seul ne les signalait pas toujours</th><td>Double contrôle : comparaison de mots dans l’app, puis recherche sémantique pgvector dans n8n</td><td>Ne pas tout confier au LLM</td></tr>
       <tr><th scope="row">Limites des offres gratuites (jeton Airtable sans écriture, pas d’API n8n en essai, protection Vercel)</th><td>Configuration dans les interfaces, droits revus, accès public ouvert pour la démo</td><td>Lire les limites du plan avant de concevoir</td></tr>
-      <tr><th scope="row">Données personnelles et accessibilité dès un prototype</th><td>Rôles côté serveur, export et suppression du compte, contrastes vérifiés ; RGAA déclaré « non conforme » sans audit</td><td>Être honnête sur ce qui est prouvé</td></tr>
       <tr><th scope="row">Clés API partagées pendant le développement</th><td>Secrets uniquement côté serveur, renouvellement des clés avant la soutenance</td><td>Hygiène des secrets dès le départ</td></tr>
     </tbody>
   </table>
   <div class="foot"><span>Radar</span><span>Annexe</span></div>
-  <aside class="notes">Ne pas présenter : à garder pour les questions. Autres exemples vécus : à l’import dans n8n, le chemin du webhook était régénéré, d’où une erreur 404 jusqu’à sa correction ; le classement IA Act varie parfois d’un appel à l’autre sur les cas limites (congés : haut risque puis minimal), d’où « indicatif, à valider ». Raconter une difficulté en 3 temps : ce qui bloquait, ce que j’ai essayé, ce que j’ai appris.</aside>
+  <aside class="notes">Ne pas présenter : à garder pour les questions. Autres exemples vécus : à l’import dans n8n, le chemin du webhook était régénéré, d’où une erreur 404 jusqu’à sa correction ; le classement IA Act varie parfois d’un appel à l’autre sur les cas limites (congés : haut risque puis minimal), d’où « indicatif, à valider ». Après la connexion, le menu restait celui d’un visiteur (« Se connecter ») : la navigation côté client gardait l’en-tête en cache, corrigé par un rechargement complet. RGPD et accessibilité : rôles côté serveur, export et suppression du compte, contrastes vérifiés, RGAA déclaré « non conforme » faute d’audit (être honnête sur ce qui est prouvé). Raconter une difficulté en 3 temps : ce qui bloquait, ce que j’ai essayé, ce que j’ai appris.</aside>
 </section>
 
 </main>
