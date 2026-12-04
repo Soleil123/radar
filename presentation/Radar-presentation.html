@@ -117,12 +117,13 @@ h2{font-size:48px;margin-bottom:26px}
 .pane.on .track div.ok::after{background:var(--glow)}
 
 /* ---------- 4 stack ---------- */
-.archi{flex:1;display:grid;grid-template-columns:1fr 290px;gap:26px}
+.archi{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0}
+.archi svg{flex:1;min-height:0;width:100%}
 svg text{font-family:system-ui,"Segoe UI",sans-serif}
 .nd rect{transition:.4s}
 .nd.hl>rect{stroke:var(--accent);stroke-width:3}
-.why{display:flex;flex-direction:column;gap:10px}
-.why div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14.5px}
+.why{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.why div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px;line-height:1.35}
 .why b{display:block;font-size:15px}
 .packet{offset-rotate:0deg}
 html:not(.reduce) .active .packet{animation:travel 6s var(--ease) infinite}
@@ -293,38 +294,54 @@ html.reduce .sweep,html.reduce .packet{display:none}
   <span class="eyebrow">La stack technique</span>
   <h2>Six briques, trois appels à l’IA</h2>
   <div class="archi">
-    <svg viewBox="0 0 860 470" role="img" aria-labelledby="aT aD">
+    <svg viewBox="0 0 1300 432" role="img" aria-labelledby="aT aD">
       <title id="aT">Architecture de Radar</title>
-      <desc id="aD">Le porteur utilise l’app Next.js sur Vercel, protégée par Supabase Auth. L’app converse avec OpenAI pour rédiger la fiche, l’enregistre dans Airtable puis appelle n8n. n8n vectorise la fiche avec OpenAI, cherche les voisins dans Supabase pgvector, classe le risque avec OpenAI et met à jour Airtable.</desc>
-      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#495e63"/></marker></defs>
+      <desc id="aD">Le porteur converse avec l’app Next.js hébergée sur Vercel ; le pilote y consulte le backlog et le tableau de bord. L’app échange avec OpenAI pour l’entretien et la fiche JSON, crée la fiche dans Airtable, puis appelle le webhook n8n avec une clé secrète. n8n relit la fiche dans Airtable, demande à OpenAI l’embedding et le risque AI Act, cherche les voisins dans Supabase pgvector au seuil de 0,80, puis met à jour Airtable. Supabase gère aussi les comptes et les sessions de l’app.</desc>
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#495e63"/></marker>
+      </defs>
       <g stroke="#9ab6ac" stroke-width="2" fill="none" marker-end="url(#ar)">
-        <path d="M120 235H176"/><path d="M292 195V108"/><path d="M292 275V352"/><path d="M405 235H466"/>
-        <path d="M400 205C470 140 560 104 636 104"/><path d="M640 330C600 320 560 300 545 269"/>
+        <path d="M140 98C200 98 200 190 256 190"/>
+        <path d="M140 328C200 328 200 245 256 245"/>
+        <path d="M502 185C570 185 570 68 636 68" marker-start="url(#ar)"/>
+        <path d="M502 215H636"/>
+        <path d="M502 250C570 250 570 370 636 370"/>
+        <path d="M900 345H960V68H904"/>
+        <path d="M770 318V259" marker-start="url(#ar)"/>
+        <path d="M902 395H1165V306" marker-start="url(#ar)"/>
+        <path d="M380 158V10H1165V146" marker-start="url(#ar)" stroke-dasharray="5 5"/>
       </g>
-      <circle class="packet" r="8" fill="#f0a35e" style="offset-path:path('M60 235H292V380V235H535V160H748V330H545V265')"/>
-      <g class="nd" data-n="1"><rect x="0" y="205" width="120" height="60" rx="10" fill="#fffefa" stroke="#cdd8d3"/><text x="60" y="241" text-anchor="middle" font-weight="700" font-size="16">Porteur</text></g>
-      <g class="nd" data-n="1"><rect x="180" y="195" width="225" height="80" rx="12" fill="#192f38" stroke="#192f38"/><text x="292" y="229" text-anchor="middle" fill="#fff" font-weight="700" font-size="18">App Next.js</text><text x="292" y="252" text-anchor="middle" fill="#b0ead3" font-size="14">Vercel · contrôle des rôles</text></g>
-      <g class="nd" data-n="1"><rect x="200" y="40" width="185" height="64" rx="10" fill="#ddf1e9" stroke="#8fceb6"/><text x="292" y="69" text-anchor="middle" font-weight="700" font-size="16">Supabase Auth</text><text x="292" y="89" text-anchor="middle" font-size="13" fill="#495e63">comptes, sessions</text></g>
-      <g class="nd" data-n="2"><rect x="185" y="356" width="215" height="70" rx="10" fill="#ddf1e9" stroke="#8fceb6"/><text x="292" y="385" text-anchor="middle" font-weight="700" font-size="16">IA ① OpenAI</text><text x="292" y="406" text-anchor="middle" font-size="13" fill="#495e63">entretien → fiche JSON stricte</text></g>
-      <g class="nd" data-n="3"><rect x="470" y="205" width="130" height="60" rx="10" fill="#fffefa" stroke="#075e55" stroke-width="2"/><text x="535" y="233" text-anchor="middle" font-weight="700" font-size="16">Airtable</text><text x="535" y="252" text-anchor="middle" font-size="13" fill="#495e63">backlog</text></g>
-      <g class="nd" data-n="4"><rect x="640" y="60" width="216" height="300" rx="12" fill="#fffefa" stroke="#cdd8d3" stroke-dasharray="6 5"/>
-        <text x="748" y="88" text-anchor="middle" font-weight="700" font-size="16">n8n · qualification</text>
-        <g font-size="13.5"><rect x="654" y="102" width="188" height="38" rx="7" fill="#ddf1e9"/><text x="748" y="126" text-anchor="middle">Webhook à clé secrète</text>
-        <rect x="654" y="148" width="188" height="38" rx="7" fill="#ddf1e9"/><text x="748" y="172" text-anchor="middle">IA ② embedding OpenAI</text>
-        <rect x="654" y="194" width="188" height="38" rx="7" fill="#ddf1e9"/><text x="748" y="218" text-anchor="middle">Voisins pgvector ≥ 0,80</text>
-        <rect x="654" y="240" width="188" height="38" rx="7" fill="#ddf1e9"/><text x="748" y="264" text-anchor="middle">IA ③ risque AI Act</text>
-        <rect x="654" y="286" width="188" height="38" rx="7" fill="#ddf1e9"/><text x="748" y="310" text-anchor="middle">Mise à jour + indexation</text></g></g>
-      <text x="748" y="392" text-anchor="middle" font-size="13" fill="#495e63">Supabase pgvector · radar_index</text>
+      <g class="lbl" font-size="12.5" fill="#495e63" text-anchor="middle" stroke="#f8f7f2" stroke-width="6" paint-order="stroke" stroke-linejoin="round">
+        <text x="200" y="138">conversation</text>
+        <text x="200" y="292">backlog, pilotage</text>
+        <text x="566" y="118">① entretien</text><text x="566" y="133">fiche JSON</text>
+        <text x="569" y="208">crée la fiche</text>
+        <text x="566" y="315">webhook +</text><text x="566" y="330">clé secrète</text>
+        <text x="970" y="150">② embedding</text><text x="970" y="166">③ risque AI Act</text>
+        <text x="778" y="294" text-anchor="start">relit, puis met à jour</text>
+        <text x="1035" y="388">voisins ≥ 0,80 · indexation</text>
+        <text x="720" y="14">comptes, sessions</text>
+      </g>
+      <circle class="packet" r="8" fill="#f0a35e" style="offset-path:path('M140 98C200 98 200 190 258 190L380 215L500 250C570 250 570 370 638 370L770 370L900 395H1165V302')"/>
+      <g class="nd" data-n="1"><rect x="0" y="70" width="140" height="56" rx="10" fill="#fffefa" stroke="#cdd8d3"/><text x="70" y="95" text-anchor="middle" font-weight="700" font-size="16">Porteur</text><text x="70" y="114" text-anchor="middle" font-size="12.5" fill="#495e63">dépose une idée</text></g>
+      <g class="nd" data-n="1"><rect x="0" y="300" width="140" height="56" rx="10" fill="#fffefa" stroke="#cdd8d3"/><text x="70" y="325" text-anchor="middle" font-weight="700" font-size="16">Pilote</text><text x="70" y="344" text-anchor="middle" font-size="12.5" fill="#495e63">arbitre</text></g>
+      <g class="nd" data-n="1"><rect x="258" y="158" width="244" height="114" rx="12" fill="#192f38" stroke="#192f38"/><text x="380" y="200" text-anchor="middle" fill="#fff" font-weight="700" font-size="19">App Next.js</text><text x="380" y="224" text-anchor="middle" fill="#b0ead3" font-size="14">hébergée sur Vercel</text><text x="380" y="245" text-anchor="middle" fill="#b0ead3" font-size="13">rôles et secrets côté serveur</text></g>
+      <g class="nd" data-n="2"><rect x="638" y="26" width="262" height="92" rx="10" fill="#ddf1e9" stroke="#8fceb6"/><text x="769" y="54" text-anchor="middle" font-weight="700" font-size="16">OpenAI</text><text x="769" y="76" text-anchor="middle" font-size="13" fill="#495e63">① gpt-4o-mini : entretien → fiche</text><text x="769" y="96" text-anchor="middle" font-size="13" fill="#495e63">② embedding · ③ risque AI Act</text></g>
+      <g class="nd" data-n="3"><rect x="638" y="180" width="262" height="78" rx="10" fill="#fffefa" stroke="#075e55" stroke-width="2"/><text x="769" y="212" text-anchor="middle" font-weight="700" font-size="16">Airtable</text><text x="769" y="234" text-anchor="middle" font-size="13" fill="#495e63">backlog, source de vérité</text></g>
+      <g class="nd" data-n="4"><rect x="638" y="320" width="262" height="104" rx="12" fill="#fffefa" stroke="#075e55" stroke-dasharray="6 5" stroke-width="1.6"/><text x="769" y="348" text-anchor="middle" font-weight="700" font-size="16">n8n · qualification</text><text x="769" y="370" text-anchor="middle" font-size="13" fill="#495e63">webhook → embedding → voisins</text><text x="769" y="389" text-anchor="middle" font-size="13" fill="#495e63">→ risque → mise à jour</text><text x="769" y="410" text-anchor="middle" font-size="13" font-weight="700" fill="#075e55">moins de 5 s</text></g>
+      <g class="nd" data-n="4"><rect x="1040" y="148" width="250" height="156" rx="12" fill="#fffefa" stroke="#cdd8d3"/><text x="1165" y="178" text-anchor="middle" font-weight="700" font-size="16">Supabase</text>
+        <rect x="1054" y="192" width="222" height="44" rx="7" fill="#ddf1e9"/><text x="1165" y="219" text-anchor="middle" font-size="13.5">Auth · comptes, sessions</text>
+        <rect x="1054" y="244" width="222" height="44" rx="7" fill="#ddf1e9"/><text x="1165" y="271" text-anchor="middle" font-size="13.5">pgvector · radar_index</text></g>
     </svg>
     <div class="why">
-      <div class="f" data-step="1"><b>Next.js · Vercel · Supabase Auth</b>Codé avec l’IA, déployé en un clic, droits vérifiés côté serveur.</div>
+      <div class="f" data-step="1"><b>Next.js · Vercel</b>Codé avec l’IA, déployé en un clic, droits vérifiés côté serveur.</div>
       <div class="f" data-step="2"><b>OpenAI gpt-4o-mini</b>Sortie JSON imposée : la fiche a toujours la même forme.</div>
       <div class="f" data-step="3"><b>Airtable</b>Backlog lisible par le pilote sans outil technique.</div>
-      <div class="f" data-step="4"><b>n8n + pgvector</b>Qualification visible nœud par nœud ; doublons trouvés par le sens, pas les mots.</div>
+      <div class="f" data-step="4"><b>n8n + Supabase pgvector</b>Qualification visible nœud par nœud ; doublons trouvés par le sens, pas par les mots.</div>
     </div>
   </div>
   <div class="foot"><span>Secrets uniquement côté serveur · offres gratuites ou d’essai</span><span>4</span></div>
-  <aside class="notes"><b>2:30 – 3:15.</b> Suivre le point orange : la fiche part de l’app, passe par l’IA, arrive dans Airtable puis dans n8n. Un clic par brique pour dire pourquoi ce choix.</aside>
+  <aside class="notes"><b>2:30 – 3:15.</b> Suivre le point orange : l’idée du porteur entre dans l’app, part vers n8n puis vers l’index Supabase. Lire le schéma de gauche à droite : les utilisateurs, l’app, les services, la base. Un clic par brique (elle s’entoure) pour dire pourquoi ce choix.</aside>
 </section>
 
 <!-- 5 · DÉMO -->
