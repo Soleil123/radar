@@ -39,6 +39,8 @@ h2{font-size:48px;margin-bottom:26px}
 .s1 .tag{font-size:27px;color:#cfe3dc;margin:18px 0 34px;max-width:21em}
 .hook{font-family:Georgia,serif;font-size:30px;line-height:1.3;color:#fff;border-left:5px solid var(--glow);padding-left:20px}
 .hook span{color:var(--glow)}
+.now{margin:26px 0 0;font-size:18px;line-height:1.45;color:#cfe3dc;max-width:30em}
+.now b{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--glow);margin-bottom:4px}
 .radar{position:relative;width:440px;height:440px;border-radius:50%;margin:auto;
   background:radial-gradient(circle,#0f3b3a 0 2px,transparent 3px),
     repeating-radial-gradient(circle,transparent 0 54px,#8fceb655 55px 56px),
@@ -146,6 +148,13 @@ html:not(.reduce) .active .packet{animation:travel 6s var(--ease) infinite}
 .paste{margin-top:18px;background:var(--ink);color:#eef6f3;border-radius:10px;padding:14px 20px;font-size:18px;font-family:Georgia,serif}
 .paste small{display:block;font:760 12px system-ui;letter-spacing:.12em;text-transform:uppercase;color:#b0ead3;margin-bottom:4px}
 /* ---------- 6 end ---------- */
+.s5 h2{font-size:44px}
+.s5 .sc{min-height:0;padding:14px 16px 34px}.s5 .sc .n{font-size:30px}.s5 .sc h3{font-size:17px;margin:4px 0}.s5 .sc p{font-size:14px}.s5 .sc .t{bottom:10px;left:16px}
+.s5 .kpis{margin:14px 0 0;gap:14px}.s5 .kpi{background:var(--surface);border:1px solid var(--line);padding:12px 16px}.s5 .kpi .v{font-size:40px;color:var(--accent)}.s5 .kpi p{color:var(--ink);font-size:14px;margin-top:4px}
+.lim{display:grid;grid-template-columns:1.25fr 1.25fr .9fr;gap:16px;margin-top:14px}
+.lim>div{border-top:3px solid var(--mint2);padding-top:8px;font-size:14px}.lim>div.warn{border-color:var(--warn)}
+.lim b{display:block;font-size:15.5px;margin-bottom:2px}.lim ul{margin:0;padding-left:1.1em}.lim li{margin:1px 0}
+.lim .fin{margin:0;align-self:end;font-family:Georgia,serif;font-size:24px;line-height:1.25;color:var(--ink)}.lim .fin small{display:block;font:15px system-ui;color:var(--muted);margin-top:6px}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:10px 0 30px}
 .kpi{background:#ffffff0d;border:1px solid #ffffff26;border-radius:12px;padding:20px 22px}
 .kpi .v{font-family:Georgia,serif;font-size:56px;line-height:1;color:var(--glow)}
@@ -199,8 +208,9 @@ html.reduce .sweep,html.reduce .packet{display:none}
   <div>
     <span class="eyebrow">Projet final · Le Wagon AI Product Builder</span>
     <h1>Radar</h1>
-    <p class="tag">Le radar des cas d’usage IA : chaque idée déposée en conversation devient une fiche qualifiée.</p>
+    <p class="tag">Pour les équipes métier et le pilote IA d’une mutuelle, chaque idée déposée en conversation devient une fiche qualifiée.</p>
     <p class="hook">200 idées d’IA dans l’année.<br>Combien en <span>double</span> ? Combien à <span>haut risque</span> ?</p>
+    <p class="now"><b>Pourquoi maintenant</b>L’IA générative multiplie les idées dans les métiers, et l’AI Act impose de connaître ses usages d’IA et leur niveau de risque.</p>
   </div>
   <div class="radar" role="img" aria-label="Écran radar où des idées apparaissent, deux d’entre elles signalées">
     <div class="sweep"></div>
@@ -211,7 +221,7 @@ html.reduce .sweep,html.reduce .packet{display:none}
     <div class="blip" style="left:22%;top:56%;animation-delay:3.1s"></div>
   </div>
   <div class="foot"><span>Rémi Cornet · décembre 2026</span><span>Données fictives uniquement</span></div>
-  <aside class="notes"><b>0:00 – 0:30.</b> « Je m’appelle Rémi, et voici Radar. Dans une mutuelle, l’IA générative a déclenché un afflux d’idées. Une question simple : sur 200 idées, combien sont des doublons, et combien tombent dans le haut risque de l’AI Act ? Aujourd’hui, personne ne sait le dire vite. »</aside>
+  <aside class="notes"><b>0:00 – 0:30.</b> « Je m’appelle Rémi, et voici Radar. Dans une mutuelle, l’IA générative a déclenché un afflux d’idées. Radar s’adresse aux équipes métier qui ont des idées et au pilote qui doit les arbitrer. Pourquoi maintenant ? Parce que l’AI Act impose de savoir quels usages de l’IA on a, et à quel niveau de risque. Une question simple : sur 200 idées, combien sont des doublons, et combien tombent dans le haut risque de l’AI Act ? Aujourd’hui, personne ne sait le dire vite. »</aside>
 </section>
 
 <!-- 2 · PROBLÈME en histoire -->
@@ -344,42 +354,31 @@ html.reduce .sweep,html.reduce .packet{display:none}
   <aside class="notes"><b>2:30 – 3:15.</b> Suivre le point orange : l’idée du porteur entre dans l’app, part vers n8n puis vers l’index Supabase. Lire le schéma de gauche à droite : les utilisateurs, l’app, les services, la base. Un clic par brique (elle s’entoure) pour dire pourquoi ce choix.</aside>
 </section>
 
-<!-- 5 · DÉMO -->
-<section class="slide" aria-label="Diapositive 5 : démonstration">
-  <span class="eyebrow">Démo</span>
-  <h2>En direct, le parcours de Claire</h2>
+<!-- 5 · PREUVE : démo, résultats, limites -->
+<section class="slide s5" aria-label="Diapositive 5 : la preuve">
+  <span class="eyebrow">La preuve</span>
+  <h2>Démo en direct, puis les résultats</h2>
   <div class="browser">
     <div class="bar"><i></i><i></i><i></i><span>radar-cas-usage-ia-le-wagon4.vercel.app</span></div>
     <div class="scen">
-      <div class="sc f" data-step="1"><div class="n">1</div><h3>Se connecter</h3><p>Compte porteur : tableau de bord « Mes idées ».</p><span class="t">20 s</span></div>
-      <div class="sc f" data-step="2"><div class="n">2</div><h3>Déposer en parlant</h3><p>Idée de tri des mails : l’assistant pose ses questions et signale le cas proche.</p><span class="t">50 s</span></div>
+      <div class="sc f" data-step="1"><div class="n">1</div><h3>Se connecter</h3><p>Claire, porteuse : tableau de bord « Mes idées ».</p><span class="t">20 s</span></div>
+      <div class="sc f" data-step="2"><div class="n">2</div><h3>Déposer en parlant</h3><p>Idée de tri des mails : l’assistant questionne et signale le cas proche.</p><span class="t">50 s</span></div>
       <div class="sc f" data-step="3"><div class="n">3</div><h3>Créer la fiche</h3><p>PRD et mesure de valeur, puis qualification n8n : doublon et risque.</p><span class="t">20 s</span></div>
-      <div class="sc f" data-step="4"><div class="n">4</div><h3>Vue du pilote</h3><p>Pilotage : indicateurs et cas à arbitrer. Backlog : sélection multiple, statut changé en un clic.</p><span class="t">20 s</span></div>
+      <div class="sc f" data-step="4"><div class="n">4</div><h3>Vue du pilote</h3><p>Marc : Pilotage, puis Backlog et statut changé en un clic.</p><span class="t">20 s</span></div>
     </div>
   </div>
-  <div class="paste f" data-step="2"><small>Idée à coller pendant la démo</small>« J’aimerais qu’une IA trie les mails des adhérents pour les envoyer directement à la bonne équipe. »</div>
-  <div class="foot"><span>Radar</span><span>5</span></div>
-  <aside class="notes"><b>3:15 – 4:35.</b> Basculer sur le navigateur, déjà connecté (compte porteur ; compte pilote dans une fenêtre privée). Avoir l’idée de démo copiée dans le presse-papiers. Si le réseau ou l’API ralentit : ouvrir une fiche déjà qualifiée (CU-029, doublon de CU-001) puis le tableau de bord Pilotage, et raconter la qualification.</aside>
-</section>
-
-<!-- 6 · CONCLUSION -->
-<section class="slide dark" aria-label="Diapositive 6 : conclusion"
-  style="background-image:repeating-radial-gradient(circle at 100% 0,transparent 0 46px,#90cbbb12 47px 49px)">
-  <span class="eyebrow">Ce que Radar change</span>
-  <h2>Marc arbitre. Claire suit son idée.</h2>
-  <div class="kpis">
-    <div class="kpi"><div class="v"><span class="count" data-to="2">0</span>/2</div><p>quasi-doublons du jeu de test détectés, sans faux doublon une fois le seuil calibré</p></div>
-    <div class="kpi"><div class="v"><span class="count" data-to="2">0</span>/2</div><p>cas à haut risque (tri de CV, tarification santé) signalés « à instruire »</p></div>
-    <div class="kpi"><div class="v">&lt; <span class="count" data-to="5">0</span> s</div><p>pour qualifier une fiche dans n8n (15 exécutions mesurées : 3,8 à 4,8 s)</p></div>
+  <div class="kpis f" data-step="5">
+    <div class="kpi"><div class="v"><span class="count" data-to="2">2</span>/2</div><p>quasi-doublons détectés, aucun faux doublon au seuil de 0,80</p></div>
+    <div class="kpi"><div class="v"><span class="count" data-to="2">2</span>/2</div><p>cas à haut risque (tri de CV, tarification santé) signalés « à instruire »</p></div>
+    <div class="kpi"><div class="v">&lt; <span class="count" data-to="5">5</span> s</div><p>pour qualifier une fiche (3,8 à 4,8 s mesurés)</p></div>
   </div>
-  <div class="next">
-    <div class="f" data-step="1"><b>Mesurer</b>délai, complétude des fiches, doublons évités</div>
-    <div class="f" data-step="2"><b>Prioriser</b>score valeur × faisabilité × risque</div>
-    <div class="f" data-step="3"><b>Industrialiser</b>audit RGAA, revue conformité, pilote réel</div>
+  <div class="lim f" data-step="6">
+    <div class="warn"><b>Limites</b><ul><li>Testé sur 30 cas fictifs : seuil à recalibrer sur des idées réelles</li><li>Classement AI Act instable sur les cas limites : un humain valide</li><li>Essai n8n Cloud limité dans le temps</li></ul></div>
+    <div><b>Et ensuite</b><ul><li>Mesurer le délai d’arbitrage, notifier le porteur</li><li>Recalibrer sur 100 idées réelles</li><li>Revue conformité et audit RGAA avant un pilote réel</li></ul></div>
+    <p class="fin">Marc arbitre.<br>Claire suit son idée.<small>Merci. Vos questions ?</small></p>
   </div>
-  <p class="thanks f" data-step="4">Merci. Vos questions ?</p>
-  <div class="foot"><span>Radar · le radar des cas d’usage IA</span><span>6</span></div>
-  <aside class="notes"><b>4:35 – 5:00.</b> Boucler l’histoire : Marc arbitre au lieu de trier, Claire suit son idée. Trois prochaines étapes, puis questions. Garder l’annexe pour les questions sur les difficultés.</aside>
+  <div class="foot"><span>Radar · le radar des cas d’usage IA</span><span>5</span></div>
+  <aside class="notes"><b>3:15 – 5:00.</b> Basculer sur le navigateur, déjà connecté (compte porteur ; compte pilote dans une fenêtre privée). Idée à coller : « J’aimerais qu’une IA trie les mails des adhérents pour les envoyer directement à la bonne équipe. » Raconter ce que Claire puis Marc cherchent à faire, pas le code. Si le réseau ou l’API ralentit : le dire en une phrase, ouvrir une fiche déjà qualifiée (CU-029, doublon de CU-001) puis le tableau de bord Pilotage. Revenir sur la slide : clic 5 pour les résultats, clic 6 pour les limites et la suite, puis boucler l’histoire. Garder l’annexe pour les questions.</aside>
 </section>
 
 <!-- A · ANNEXE difficultés -->
@@ -407,7 +406,7 @@ html.reduce .sweep,html.reduce .packet{display:none}
 <p id="motion" role="status">Animations coupées par le réglage de Windows : appuie sur A pour les activer.</p>
 <nav class="nav" aria-label="Navigation">
   <button type="button" id="prev" aria-label="Précédent">←</button>
-  <span id="count" aria-live="polite">1 / 7</span>
+  <span id="count" aria-live="polite">1 / 6</span>
   <button type="button" id="next" aria-label="Suivant">→</button>
 </nav>
 <script>
@@ -426,7 +425,7 @@ html.reduce .sweep,html.reduce .packet{display:none}
   }
   function render(){
     var s=S[i];
-    s.querySelectorAll('.f[data-step]').forEach(function(e){e.classList.toggle('on',+e.dataset.step<=step)});
+    s.querySelectorAll('.f[data-step]').forEach(function(e){var was=e.classList.contains('on'),on=+e.dataset.step<=step;e.classList.toggle('on',on);if(on&&!was)e.querySelectorAll('.count').forEach(anim)});
     // slide 2 pile highlights
     var pile=s.querySelector('#pile');
     if(pile){pile.classList.toggle('dup',step>=2);pile.classList.toggle('risk',step>=3);}
@@ -441,16 +440,17 @@ html.reduce .sweep,html.reduce .packet{display:none}
     count.textContent=(i+1)+' / '+S.length;
     var n=s.querySelector('.notes');notes.innerHTML=n?n.innerHTML:'';
   }
-  function counters(s){
-    s.querySelectorAll('.count').forEach(function(c){
-      var to=+c.dataset.to,pre=c.dataset.prefix||'';
-      if(reduce){c.textContent=pre+to;return}
-      var t0=null;function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1100);c.textContent=pre+Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)}
-      requestAnimationFrame(f);});
+  function anim(c){
+    var to=+c.dataset.to,pre=c.dataset.prefix||'';
+    if(reduce){c.textContent=pre+to;return}
+    var t0=null;function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1100);c.textContent=pre+Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)}
+    requestAnimationFrame(f);
   }
+  function counters(s){s.querySelectorAll('.count').forEach(function(c){if(!c.closest('.f[data-step]'))anim(c)})}
   function go(n,st){
     i=Math.max(0,Math.min(S.length-1,n));
     S.forEach(function(s,k){s.classList.toggle('active',k===i);s.setAttribute('aria-hidden',k===i?'false':'true')});
+    S[i].querySelectorAll('.f.on').forEach(function(e){e.classList.remove('on')});
     step=st==='end'?maxStep(S[i]):(st||0);
     if(S[i].querySelector('[data-pane]')&&step===0)step=1;
     render();counters(S[i]);
