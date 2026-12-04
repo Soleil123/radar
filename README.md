@@ -15,6 +15,19 @@ risque au sens de l’AI Act. **Radar** transforme chaque idée en fiche exploit
 
 Démo en ligne : <https://radar-cas-usage-ia-le-wagon4.vercel.app>
 
+## Livrables du projet (pour le jury)
+
+| Livrable | Lien |
+| --- | --- |
+| **PRD** (PDF) | [livrables/Batch6-RemiCornet-PRD.pdf](livrables/Batch6-RemiCornet-PRD.pdf) |
+| **Présentation** (5 slides + annexe, PDF) | [livrables/Batch6-RemiCornet-Presentation.pdf](livrables/Batch6-RemiCornet-Presentation.pdf) |
+| **Site en ligne** | <https://radar-cas-usage-ia-le-wagon4.vercel.app> (créer un compte pour déposer une idée en tant que porteur) |
+| **Démo** | présentée en direct pendant la soutenance ; déroulé dans [docs/script-soutenance.md](docs/script-soutenance.md) |
+| **Code et documentation** | ce dépôt : voir [Documentation](#documentation) |
+
+Les versions interactives du PRD et de la présentation (animations, notes) sont dans `presentation/` : les
+télécharger et les ouvrir dans un navigateur.
+
 ## Fonctionnalités
 
 | Rôle | Ce qu’il peut faire |
