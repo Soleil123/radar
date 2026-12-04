@@ -32,10 +32,12 @@ pendant la conversation, par le modèle et par une comparaison de mots indépend
 
 ## Qualification par n8n
 
-Importer `n8n/Radar-app-qualification-n8n-workflow.json` dans n8n, rattacher les identifiants (en-tête
-`X-Radar-Key` pour le webhook, Airtable et OpenAI en *Header Auth*, Supabase en *Custom Auth* avec la clé
-`service_role`), publier, puis renseigner `N8N_WEBHOOK_URL`, `N8N_WEBHOOK_HEADER` et `N8N_WEBHOOK_SECRET` dans
-Vercel. Le workflow relit la fiche dans Airtable, cherche les voisins dans `radar_index` (`match_radar`, seuil
+Importer `n8n/Radar-app-qualification-n8n-workflow.json` dans n8n. Identifiants attendus : `Radar app webhook`
+(*Header Auth*, en-tête `X-Radar-Key`), `Airtable PAT (Yamuto)` (*Header Auth* ; l’identifiant Airtable OAuth2 refuse
+les nœuds HTTP), `OpenAI account` (*OpenAI*) et `Supabase Radar` (*Supabase API*, projet `cugbulziwporqrdhptfl`).
+**Après un import ou un copier-coller, vérifier le champ *Path* du webhook** : n8n le remplace par un identifiant
+aléatoire ; il doit valoir `radar-app-idee`. Publier, puis renseigner `N8N_WEBHOOK_URL`, `N8N_WEBHOOK_HEADER` et
+`N8N_WEBHOOK_SECRET` dans Vercel. Le workflow relit la fiche dans Airtable, cherche les voisins dans `radar_index` (`match_radar`, seuil
 0,80, calibré sur les 30 cas de test), propose le pré-classement IA Act indicatif, met à jour la fiche (`traitement` = Traité) et l’indexe.
 L’index doit avoir été rempli une première fois avec le workflow d’indexation initiale.
 
