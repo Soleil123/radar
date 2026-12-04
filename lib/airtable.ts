@@ -175,6 +175,23 @@ export async function modifierFiche(
   });
 }
 
+/** Mise à jour groupée (lots de 10, limite Airtable) : statut et/ou traitement. */
+export async function modifierFiches(
+  recIds: string[],
+  champs: Partial<{ statut: string; traitement: string }>,
+) {
+  recIds.forEach(assertRecId);
+  const fields: Record<string, unknown> = {};
+  if (champs.statut !== undefined) fields["statut"] = champs.statut;
+  if (champs.traitement !== undefined) fields["traitement"] = champs.traitement;
+  for (let i = 0; i < recIds.length; i += 10) {
+    await airtable(table(), {
+      method: "PATCH",
+      body: JSON.stringify({ typecast: true, records: recIds.slice(i, i + 10).map((id) => ({ id, fields })) }),
+    });
+  }
+}
+
 export type LigneImport = {
   id?: string;
   titre: string;

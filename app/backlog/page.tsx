@@ -7,6 +7,8 @@ export const metadata: Metadata = { title: "Backlog" };
 import { DOMAINES, STATUTS, niveauRisque } from "@/lib/types";
 import { RisqueBadge, StatutBadge, DoublonBadge } from "@/components/badges";
 import { Flash } from "@/components/flash";
+import { actionGroupeeAction } from "@/app/actions";
+import { BarreSelection, ToutSelectionner } from "@/components/selection-backlog";
 
 type SP = Promise<{
   q?: string; domaine?: string; statut?: string; risque?: string; traitement?: string; doublons?: string; prd?: string;
@@ -40,6 +42,10 @@ export default async function Backlog({ searchParams }: { searchParams: SP }) {
     return true;
   });
   const filtre = Boolean(q || sp.domaine || sp.statut || sp.risque || sp.traitement || sp.doublons || sp.prd);
+  const filtres = new URLSearchParams(
+    Object.entries({ q: sp.q, domaine: sp.domaine, statut: sp.statut, risque: sp.risque, traitement: sp.traitement, doublons: sp.doublons, prd: sp.prd })
+      .filter(([, v]) => v) as [string, string][],
+  ).toString();
 
   return (
     <section className="first">
@@ -90,11 +96,15 @@ export default async function Backlog({ searchParams }: { searchParams: SP }) {
       {fiches.length === 0 ? (
         <p className="note">Aucune fiche ne correspond à ces critères.</p>
       ) : (
+        <form action={actionGroupeeAction} aria-label="Actions groupées sur les fiches">
+        <input type="hidden" name="filtres" value={filtres} />
+        <BarreSelection statuts={STATUTS} />
         <div className="table-wrap">
           <table>
             <caption className="sr-only">Fiches du Backlog filtrées ({fiches.length})</caption>
             <thead>
               <tr>
+                <th scope="col" className="col-case"><ToutSelectionner /></th>
                 <th scope="col">ID</th><th scope="col">Titre</th><th scope="col">Domaine</th>
                 <th scope="col">Statut</th><th scope="col">IA Act (indicatif)</th><th scope="col">Doublon</th><th scope="col">PRD</th>
               </tr>
@@ -102,6 +112,9 @@ export default async function Backlog({ searchParams }: { searchParams: SP }) {
             <tbody>
               {fiches.map((f) => (
                 <tr key={f.recId}>
+                  <td className="col-case">
+                    <input type="checkbox" name="ids" value={f.recId} aria-label={`Sélectionner ${f.id || ""} ${f.titre}`.trim()} />
+                  </td>
                   <th scope="row"><Link href={`/fiches/${f.recId}`}>{f.id || "—"}</Link></th>
                   <td>
                     <Link href={`/fiches/${f.recId}`}>{f.titre || "(sans titre)"}</Link>
@@ -117,6 +130,7 @@ export default async function Backlog({ searchParams }: { searchParams: SP }) {
             </tbody>
           </table>
         </div>
+        </form>
       )}
     </section>
   );

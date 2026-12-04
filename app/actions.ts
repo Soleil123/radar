@@ -9,6 +9,7 @@ import {
   effacerPorteur,
   getFiche,
   importerFiches,
+  modifierFiches,
   listFiches,
   modifierFiche,
   type LigneImport,
@@ -142,6 +143,76 @@ export async function changerStatutAction(recId: string, statut: string) {
   } catch (e) {
     return { ok: false as const, message: msg(e) };
   }
+}
+
+/* ---------- Actions groupées sur le Backlog (pilote) ---------- */
+
+const REC = /^rec[A-Za-z0-9]{14}$/;
+const MAX_QUALIF = 20;
+
+/** Retour vers le Backlog en conservant les filtres (chaîne de requête validée). */
+function retourBacklog(fd: FormData, kind: "ok" | "error" | "warn", message: string): never {
+  const q = String(fd.get("filtres") || "");
+  const propre = new URLSearchParams(q);
+  ["ok", "warn", "error"].forEach((k) => propre.delete(k));
+  const qs = propre.toString();
+  retour(`/backlog${qs ? `?${qs}` : ""}`, kind, message);
+}
+
+export async function actionGroupeeAction(fd: FormData) {
+  await requireAdmin();
+  const ids = [...new Set(fd.getAll("ids").map(String).filter((x) => REC.test(x)))].slice(0, 200);
+  const action = String(fd.get("action") || "");
+  if (ids.length === 0) retourBacklog(fd, "warn", "Sélectionnez au moins une fiche.");
+  if (!action) retourBacklog(fd, "warn", "Choisissez une action à appliquer.");
+
+  if (action.startsWith("statut:")) {
+    const statut = action.slice(7);
+    if (!(STATUTS as readonly string[]).includes(statut)) retourBacklog(fd, "error", "Statut inconnu.");
+    try {
+      await modifierFiches(ids, { statut });
+    } catch (e) {
+      retourBacklog(fd, "error", msg(e));
+    }
+    revalidatePath("/backlog");
+    revalidatePath("/kanban");
+    revalidatePath("/pilotage");
+    retourBacklog(fd, "ok", `${ids.length} fiche(s) passée(s) au statut « ${statut} ».`);
+  }
+
+  if (action === "a-traiter") {
+    try {
+      await modifierFiches(ids, { traitement: "À traiter" });
+    } catch (e) {
+      retourBacklog(fd, "error", msg(e));
+    }
+    revalidatePath("/backlog");
+    retourBacklog(fd, "ok", `${ids.length} fiche(s) remise(s) « à traiter ».`);
+  }
+
+  if (action === "qualifier") {
+    if (ids.length > MAX_QUALIF)
+      retourBacklog(fd, "warn", `Qualification limitée à ${MAX_QUALIF} fiches à la fois : réduisez la sélection.`);
+    const toutes = await listFiches();
+    const cibles = toutes.filter((f) => ids.includes(f.recId));
+    let ok = 0;
+    const erreurs: string[] = [];
+    // 4 appels en parallèle : n8n met environ 4 secondes par fiche.
+    for (let i = 0; i < cibles.length; i += 4) {
+      const lot = cibles.slice(i, i + 4);
+      const res = await Promise.all(
+        lot.map((f) => qualifier({ recId: f.recId, titre: f.titre, description: f.description, domaine: f.domaine })),
+      );
+      res.forEach((r, k) => (r.ok ? ok++ : erreurs.push(`${lot[k].id || lot[k].recId} : ${r.message}`)));
+      if (res.some((r) => !r.ok && r.raison === "non-configure")) break;
+    }
+    revalidatePath("/backlog");
+    revalidatePath("/pilotage");
+    if (erreurs.length === 0) retourBacklog(fd, "ok", `${ok} fiche(s) qualifiée(s) : doublons et pré-classement IA Act mis à jour.`);
+    retourBacklog(fd, ok ? "warn" : "error", `${ok} fiche(s) qualifiée(s), ${erreurs.length} en échec. ${erreurs[0]}`);
+  }
+
+  retourBacklog(fd, "error", "Action inconnue.");
 }
 
 /* ---------- Import CSV (pilote) ---------- */

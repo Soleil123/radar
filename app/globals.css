@@ -280,3 +280,14 @@ table.graph td.cellule-jauge { width: 45%; min-width: 7rem; }
 .histo-barre { align-self: end; display: block; background: #4f8f7b; border-radius: .3rem .3rem 0 0; min-height: 2px; }
 .histo-val { font-weight: 700; font-variant-numeric: tabular-nums; }
 .histo-mois { font-size: .85rem; color: var(--muted); }
+
+/* ---------- Backlog : sélection multiple ---------- */
+.barre-selection { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: end; gap: .8rem 1rem; margin: 0 0 .8rem; padding: .8rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .6rem; }
+.barre-selection.active { background: var(--light); border-color: #6e9f8d; box-shadow: 0 .4rem 1rem #192f3814; }
+.barre-selection .compte { margin: 0; align-self: center; flex: 1 1 14rem; }
+.barre-selection select { width: 17rem; max-width: 100%; }
+.barre-selection label { display: grid; gap: .2rem; font-weight: 600; font-size: .9rem; }
+.barre-selection select { min-height: 44px; }
+.col-case { width: 3rem; text-align: center; }
+.col-case input { width: 1.5rem; height: 1.5rem; margin: 0; cursor: pointer; accent-color: var(--accent); }
+tr:has(.col-case input:checked) > * { background: #eef6f2; }
