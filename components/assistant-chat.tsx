@@ -10,72 +10,119 @@ const ACCUEIL =
   "en 6 à 8 questions. Pour commencer : quel problème ou quel irritant rencontrez-vous aujourd’hui, et qu’est-ce que " +
   "cela coûte (temps, qualité, délais) ? Utilisez uniquement des exemples fictifs, sans données réelles.";
 
-function Champ({ label, valeur }: { label: string; valeur?: string }) {
-  if (!valeur) return null;
+/** Met en évidence la mention « (à confirmer) » ajoutée par l’assistant. */
+function Texte({ v }: { v?: string }) {
+  if (!v) return null;
+  const parts = v.split(/(\(à confirmer\))/);
   return (
     <>
-      <dt>{label}</dt>
-      <dd>{valeur}</dd>
+      {parts.map((p, i) =>
+        p === "(à confirmer)" ? <span key={i} className="a-confirmer">à confirmer</span> : <span key={i}>{p}</span>,
+      )}
     </>
   );
 }
 
-function Recap({ f }: { f: FicheProposee }) {
+function Bloc({ titre, v }: { titre: string; v?: string }) {
+  if (!v) return null;
+  return (
+    <div className="bloc">
+      <h6>{titre}</h6>
+      <p><Texte v={v} /></p>
+    </div>
+  );
+}
+
+function Puces({ titre, items }: { titre: string; items?: string[] }) {
+  if (!items?.length) return null;
+  return (
+    <div className="bloc">
+      <h6>{titre}</h6>
+      <ul>{items.map((r, i) => <li key={i}><Texte v={r} /></li>)}</ul>
+    </div>
+  );
+}
+
+export function Recap({ f }: { f: FicheProposee }) {
   const p = f.prd;
   const v = f.valeur;
   return (
-    <>
-      <h3>Fiche</h3>
-      <dl>
-        <Champ label="Titre" valeur={f.titre} />
-        <Champ label="Domaine" valeur={f.domaine} />
-        <Champ label="Description" valeur={f.description} />
-      </dl>
-      <h3>PRD</h3>
-      <dl>
-        <Champ label="Problème" valeur={p.probleme} />
-        <Champ label="Utilisateurs cibles et contexte" valeur={p.utilisateurs_contexte} />
-        <Champ label="Contournement actuel" valeur={p.contournement_actuel} />
-        <Champ label="Pourquoi maintenant" valeur={p.pourquoi_maintenant} />
-        <Champ label="Hypothèse de valeur" valeur={p.hypothese_valeur} />
-        <Champ label="Contraintes" valeur={p.contraintes} />
-        <Champ label="Rôle de l’IA" valeur={p.role_ia} />
-        <Champ label="Rôle stratégique de l’IA" valeur={p.role_strategique} />
-        <Champ label="Parcours cible" valeur={p.parcours_cible} />
-        {p.risques?.length > 0 && (<><dt>Risques</dt><dd><ul>{p.risques.map((r, i) => <li key={i}>{r}</li>)}</ul></dd></>)}
-        {p.hors_perimetre?.length > 0 && (<><dt>Hors périmètre</dt><dd><ul>{p.hors_perimetre.map((r, i) => <li key={i}>{r}</li>)}</ul></dd></>)}
-      </dl>
-      <h3>Mesure de la valeur</h3>
-      <dl>
-        <Champ label="North Star" valeur={v.north_star} />
-        {v.kpi_produit?.length > 0 && (
-          <>
-            <dt>KPI produit</dt>
-            <dd>
-              <ul>
-                {v.kpi_produit.map((k, i) => (
-                  <li key={i}><strong>{k.nom}</strong> : {k.mesure}. Mesure : {k.methode}. Actuel : {k.valeur_actuelle || "inconnu"}. Cible : {k.cible}.</li>
-                ))}
-              </ul>
-            </dd>
-          </>
-        )}
-        {v.kpi_ia?.length > 0 && (
-          <>
-            <dt>KPI IA</dt>
-            <dd>
-              <ul>
-                {v.kpi_ia.map((k, i) => (
-                  <li key={i}><strong>{k.nom}</strong> : cible {k.cible}. Source : {k.source}.</li>
-                ))}
-              </ul>
-            </dd>
-          </>
-        )}
-        <Champ label="Garde-fou" valeur={v.garde_fou} />
-        <Champ label="Gain estimé" valeur={v.gain_estime} />
-      </dl>
-    </>
+    <div className="recap-corps">
+      <div className="recap-entete">
+        <span className="badge domaine">{f.domaine}</span>
+        <h3>{f.titre}</h3>
+        <p><Texte v={f.description} /></p>
+      </div>
+
+      <h4>PRD</h4>
+      <div className="recap-groupes">
+        <section className="groupe" aria-label="Le problème">
+          <h5 className="groupe-titre">Le problème</h5>
+          <Bloc titre="Problème" v={p.probleme} />
+          <Bloc titre="Utilisateurs et contexte" v={p.utilisateurs_contexte} />
+          <Bloc titre="Comment on fait aujourd’hui" v={p.contournement_actuel} />
+          <Bloc titre="Pourquoi maintenant" v={p.pourquoi_maintenant} />
+        </section>
+        <section className="groupe" aria-label="La solution">
+          <h5 className="groupe-titre">La solution</h5>
+          <Bloc titre="Hypothèse de valeur" v={p.hypothese_valeur} />
+          <Bloc titre="Rôle de l’IA" v={p.role_ia} />
+          <Bloc titre="Pourquoi l’IA est indispensable" v={p.role_strategique} />
+          <Bloc titre="Parcours cible" v={p.parcours_cible} />
+        </section>
+        <section className="groupe" aria-label="Le cadre">
+          <h5 className="groupe-titre">Le cadre</h5>
+          <Bloc titre="Contraintes" v={p.contraintes} />
+          <Puces titre="Risques" items={p.risques} />
+          <Puces titre="Hors périmètre" items={p.hors_perimetre} />
+        </section>
+      </div>
+
+      <h4>Mesure de la valeur</h4>
+      {v.north_star && (
+        <p className="north-star"><span>North Star</span><Texte v={v.north_star} /></p>
+      )}
+      {v.kpi_produit?.length > 0 && (
+        <div className="table-scroll">
+          <table className="kpi">
+            <caption>Indicateurs produit</caption>
+            <thead><tr><th scope="col">Indicateur</th><th scope="col">Ce qu’il mesure</th><th scope="col">Comment</th><th scope="col">Aujourd’hui</th><th scope="col">Cible</th></tr></thead>
+            <tbody>
+              {v.kpi_produit.map((k, i) => (
+                <tr key={i}>
+                  <th scope="row">{k.nom}</th>
+                  <td><Texte v={k.mesure} /></td>
+                  <td><Texte v={k.methode} /></td>
+                  <td><Texte v={k.valeur_actuelle || "inconnu"} /></td>
+                  <td className="cible"><Texte v={k.cible} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {v.kpi_ia?.length > 0 && (
+        <div className="table-scroll">
+          <table className="kpi">
+            <caption>Indicateurs de l’IA</caption>
+            <thead><tr><th scope="col">Indicateur</th><th scope="col">Cible</th><th scope="col">Source</th></tr></thead>
+            <tbody>
+              {v.kpi_ia.map((k, i) => (
+                <tr key={i}>
+                  <th scope="row">{k.nom}</th>
+                  <td className="cible"><Texte v={k.cible} /></td>
+                  <td><Texte v={k.source} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className="recap-groupes deux">
+        <Bloc titre="Garde-fou" v={v.garde_fou} />
+        <Bloc titre="Gain estimé" v={v.gain_estime} />
+      </div>
+    </div>
   );
 }
 
@@ -107,7 +154,7 @@ export function AssistantChat({ limite }: { limite: number }) {
     setMessages(suite);
     setSaisie("");
     start(async () => {
-      const r = await chatAction(suite);
+      const r = await chatAction(suite, fiche);
       if (!r.ok) {
         setErreur(r.message);
         return;
@@ -155,7 +202,7 @@ export function AssistantChat({ limite }: { limite: number }) {
       {fiche && (
         <section className="recap panneau" aria-labelledby="titre-recap">
           <h2 id="titre-recap" className="eyebrow">Votre fiche à valider</h2>
-          <p className="muted">Les valeurs suivies de « (à confirmer) » ont été estimées par l’assistant : corrigez-les si besoin.</p>
+          <p className="muted">Les valeurs marquées <span className="a-confirmer">à confirmer</span> ont été estimées par l’assistant : corrigez-les si besoin en écrivant ci-dessous.</p>
           <Recap f={fiche} />
           {fiche.cas_proche && (
             <p className="note alerte">Un cas proche semble déjà exister : <strong>{fiche.cas_proche}</strong>. La qualification vérifiera ce doublon.</p>

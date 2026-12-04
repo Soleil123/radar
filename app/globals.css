@@ -213,3 +213,44 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Fiche à valider (assistant) : lecture structurée ---------- */
+.chat { max-width: 60rem; }
+.recap { padding: 1.4rem 1.5rem; }
+.recap-corps h4 { font-family: Georgia, "Times New Roman", serif; font-weight: 550; font-size: 1.35rem; margin: 1.6rem 0 .7rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.recap-entete { background: var(--ink); color: #f2f7f5; border-radius: .6rem; padding: 1.1rem 1.3rem; border-top: .28rem solid #8fceb6; }
+.recap-entete h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 550; font-size: 1.55rem; line-height: 1.2; margin: .5rem 0 .4rem; color: #fff; }
+.recap-entete p { margin: 0; color: #dbe9e4; }
+.recap-entete .badge.domaine { background: #a4dfc7; color: var(--ink); }
+.recap-groupes { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .8rem; }
+.recap-groupes.deux { margin-top: .8rem; }
+.groupe { background: #f3f6f2; border-radius: .55rem; padding: .9rem 1rem; border-top: .22rem solid #6e9f8d; display: grid; gap: .7rem; align-content: start; }
+.groupe-titre { margin: 0; font-size: .78rem; font-weight: 760; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.bloc h6 { margin: 0 0 .15rem; font-size: .92rem; font-weight: 700; color: var(--ink); }
+.bloc p { margin: 0; font-size: .95rem; line-height: 1.5; color: #2b434b; }
+.bloc ul { margin: .1rem 0 0; padding-left: 1.1rem; font-size: .95rem; color: #2b434b; }
+.bloc li + li { margin-top: .2rem; }
+.recap-groupes.deux .bloc { background: #f3f6f2; border-radius: .55rem; padding: .8rem 1rem; }
+.north-star { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .8rem; margin: 0 0 .9rem; padding: .9rem 1.1rem; background: var(--light); border-left: 4px solid var(--accent); border-radius: .4rem; font-size: 1.08rem; font-weight: 600; }
+.north-star > span:first-child { font-size: .75rem; font-weight: 760; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.table-scroll { overflow-x: auto; margin: 0 0 .9rem; }
+table.kpi { width: 100%; border-collapse: collapse; font-size: .93rem; background: var(--surface); }
+table.kpi caption { text-align: left; font-weight: 700; padding: 0 0 .35rem; color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; }
+table.kpi th, table.kpi td { padding: .55rem .65rem; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+table.kpi thead th { background: var(--light); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: #2b434b; }
+table.kpi tbody th { font-weight: 700; min-width: 9rem; }
+table.kpi td.cible { font-weight: 650; color: var(--accent); }
+.a-confirmer { display: inline-block; margin-left: .3rem; padding: 0 .45rem; border-radius: 1rem; background: #fbeee2; color: #8a3b12; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+.bulle.assistant { white-space: pre-line; }
+
+/* Fiche enregistrée : sections du PRD en cartes */
+.sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: .8rem; }
+.sections .section-doc { background: #f3f6f2; border-radius: .55rem; padding: .8rem 1rem !important; border-top: .22rem solid #6e9f8d !important; }
+.sections h3, .sections h4 { margin: 0 0 .25rem; font-size: .95rem; color: var(--accent); }
+.sections p { margin: 0 0 .3rem; }
+.page .recap .groupe { padding: .9rem 1rem; border-top: .22rem solid #6e9f8d; }
+.page .recap h2.eyebrow { font-family: system-ui, "Segoe UI", sans-serif; font-size: .8rem; letter-spacing: .13em; margin: 0 0 .4rem; }
+.chat > * { min-width: 0; }
+.recap-groupes { grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); }
+.sections { grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+@media (max-width: 44rem) { .recap { padding: 1rem; } .recap-entete h3 { font-size: 1.3rem; } }

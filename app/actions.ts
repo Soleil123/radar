@@ -209,7 +209,7 @@ export async function importerAction(lignes: Record<string, string>[]): Promise<
 
 export type ResultatChat = { ok: true; tour: TourAssistant } | { ok: false; message: string };
 
-export async function chatAction(messages: MessageChat[]): Promise<ResultatChat> {
+export async function chatAction(messages: MessageChat[], ficheCourante?: FicheProposee | null): Promise<ResultatChat> {
   await requireUser();
   if (!assistantConfigure()) return { ok: false, message: "L’assistant n’est pas encore configuré." };
   if (!Array.isArray(messages) || messages.length === 0) return { ok: false, message: "Conversation vide." };
@@ -220,7 +220,7 @@ export async function chatAction(messages: MessageChat[]): Promise<ResultatChat>
     return { ok: false, message: "La conversation est trop longue : créez la fiche ou recommencez." };
   try {
     const cas = (await listFiches()).filter((f) => f.id).map((f) => ({ id: f.id, titre: f.titre }));
-    return { ok: true, tour: await tourAssistant(propres, cas) };
+    return { ok: true, tour: await tourAssistant(propres, cas, ficheCourante && typeof ficheCourante === "object" ? ficheCourante : null) };
   } catch (e) {
     return { ok: false, message: msg(e) };
   }

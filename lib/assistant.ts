@@ -137,9 +137,13 @@ Sortie : toujours le JSON demandé.
 - Si le porteur demande une correction après le récapitulatif, applique-la et renvoie complet = true avec la fiche mise à jour.`;
 }
 
+export const PHRASE_RECAP =
+  "Votre fiche est prête : relisez-la ci-dessous, puis cliquez sur « Créer la fiche » ou écrivez ce qu’il faut corriger.";
+
 export async function tourAssistant(
   messages: MessageChat[],
   casExistants: { id: string; titre: string }[],
+  ficheCourante?: FicheProposee | null,
 ): Promise<TourAssistant> {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new Error("Assistant non configuré : clé OpenAI absente.");
@@ -155,7 +159,13 @@ export async function tourAssistant(
         type: "json_schema",
         json_schema: { name: "tour_assistant_radar", strict: true, schema: SCHEMA },
       },
-      messages: [{ role: "system", content: consignes(casExistants) }, ...messages],
+      messages: [
+        { role: "system", content: consignes(casExistants) },
+        ...(ficheCourante
+          ? [{ role: "system", content: "Fiche actuellement affichée au porteur (à reprendre et corriger si demandé) : " + JSON.stringify(ficheCourante).slice(0, 8000) }]
+          : []),
+        ...messages,
+      ],
     }),
     signal: AbortSignal.timeout(55_000),
     cache: "no-store",
@@ -172,6 +182,8 @@ export async function tourAssistant(
   }
   if (typeof tour.reponse !== "string") throw new Error("Réponse de l’assistant incomplète.");
   if (!tour.complet) tour.fiche = null;
+  // La fiche s'affiche dans un panneau dédié : la bulle de conversation reste courte.
+  if (tour.complet && (tour.reponse.length > 280 || /\n\s*[-•]/.test(tour.reponse))) tour.reponse = PHRASE_RECAP;
   if (tour.fiche) {
     const proche = casLePlusProche(tour.fiche.titre, casExistants);
     if (proche && !tour.fiche.cas_proche) tour.fiche.cas_proche = proche;
