@@ -57,7 +57,7 @@ flowchart LR
 | [docs/architecture.md](docs/architecture.md) | Flux, modèle de données, sécurité, garde-fous de l’IA, choix techniques |
 | [docs/guide-utilisateur.md](docs/guide-utilisateur.md) | Utiliser Radar en tant que porteur ou pilote |
 | [docs/difficultes.md](docs/difficultes.md) | Difficultés rencontrées pendant le projet et solutions retenues |
-| [docs/script-video.md](docs/script-video.md) | Script de la vidéo de démo (pitch en 5 slides et parcours en direct) |
+| [docs/script-soutenance.md](docs/script-soutenance.md) | Script de la soutenance en direct (5 minutes, démo minutée) |
 | [presentation/Radar-PRD.html](presentation/Radar-PRD.html) | PRD complet (à ouvrir dans un navigateur après téléchargement) |
 | [presentation/Radar-presentation.html](presentation/Radar-presentation.html) | Présentation de la soutenance : ← → pour avancer, N notes, F plein écran, A animations |
 
