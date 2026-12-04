@@ -1,66 +1,106 @@
-# Radar · cas d’usage IA
+# Radar · registre des cas d’usage IA
 
-Application du projet final (formation Le Wagon *AI Product Builder*). Un porteur d’idée métier dépose un
-cas d’usage IA en discutant avec un assistant qui rédige avec lui le **PRD** et la **mesure de valeur**. Il suit
-ensuite l’avancement de ses idées sur son tableau de bord. Le pilote du portefeuille voit tout le Backlog.
-**Données fictives uniquement.**
+Projet final de la formation Le Wagon **AI Product Builder** (décembre 2026), par Rémi Cornet.
 
-## Rôles
+Dans une mutuelle, les idées d’usage de l’IA arrivent en vrac, souvent en double, et sans premier avis sur leur
+risque au sens de l’AI Act. **Radar** transforme chaque idée en fiche exploitable :
 
-| Rôle | Qui | Accès |
-| --- | --- | --- |
-| Porteur | tout compte confirmé | son tableau de bord, le dépôt d’idée, ses fiches (modifiables tant qu’elles sont au statut « Idée »), son compte |
-| Pilote (admin) | e-mails listés dans `ADMIN_EMAILS` | en plus : Backlog filtrable, Kanban, import CSV, toutes les fiches, changement de statut, e-mail du porteur |
+1. le **porteur** décrit son idée à un assistant qui lui pose 6 à 8 questions et rédige avec lui le **PRD** et la
+   **mesure de valeur** ;
+2. un workflow **n8n** qualifie la fiche en moins de 5 secondes : recherche de **doublons** par similarité
+   sémantique et **pré-classement AI Act** justifié ;
+3. le **pilote** du portefeuille arbitre dans un backlog filtrable, un Kanban et un tableau de bord d’indicateurs.
+
+> **Données fictives uniquement.** Le classement AI Act est indicatif et ne remplace pas l’analyse de la conformité.
+
+Démo en ligne : <https://radar-cas-usage-ia-le-wagon4.vercel.app>
+
+## Fonctionnalités
+
+| Rôle | Ce qu’il peut faire |
+| --- | --- |
+| **Porteur** (tout compte confirmé) | Déposer une idée en conversant avec l’assistant ; relire et corriger la fiche avant de la créer ; être prévenu d’un cas proche ; suivre l’avancement de ses idées ; exporter ses données et supprimer son compte |
+| **Pilote** (e-mails listés dans `ADMIN_EMAILS`) | En plus : tableau de bord **Pilotage** ; **Backlog** filtrable avec sélection multiple et actions groupées (statut, requalification n8n, remise « à traiter », export CSV) ; **Kanban** ; **import CSV** ; toutes les fiches et l’e-mail du porteur |
 
 Les droits sont vérifiés côté serveur à chaque page et à chaque action. Une fiche d’un autre porteur répond
 « page introuvable » pour ne pas révéler son existence.
 
-## Dépôt qualifié par le porteur (méthode du cours « AI Product Strategy »)
+## Stack
 
-L’assistant (OpenAI, appelé côté serveur, sortie JSON stricte) mène un entretien de 6 à 8 questions, puis
-affiche une fiche à valider ou à corriger :
+| Brique | Rôle |
+| --- | --- |
+| [Next.js 16](https://nextjs.org) (App Router, server actions) sur [Vercel](https://vercel.com) | Interface, règles d’accès, appels à l’assistant ; aucun secret côté navigateur |
+| [Supabase](https://supabase.com) | Comptes et sessions ; index vectoriel `pgvector` des fiches |
+| [Airtable](https://airtable.com) | Backlog des cas d’usage, source de vérité lisible par le métier |
+| [OpenAI](https://platform.openai.com) | Entretien et rédaction de la fiche (`gpt-4o-mini`, JSON strict) ; embeddings (`text-embedding-3-small`) ; pré-classement AI Act |
+| [n8n Cloud](https://n8n.io) | Workflow de qualification déclenché à chaque dépôt |
 
-- **PRD** : problème, utilisateurs cibles et contexte, contournement actuel, pourquoi maintenant, hypothèse de
-  valeur, contraintes, rôle de l’IA, rôle stratégique de l’IA, parcours cible, risques, hors périmètre ;
-- **Mesure de la valeur** : North Star, 2 ou 3 KPI produit (mesure, méthode, valeur actuelle, cible),
-  2 ou 3 KPI IA (taux de réussite, escalade, latence p95, coût par tâche), garde-fou, gain estimé.
+```mermaid
+flowchart LR
+  P[Porteur] -->|conversation| A[App Next.js<br/>Vercel]
+  A <-->|entretien, fiche JSON| O[(OpenAI)]
+  A -->|crée la fiche| T[(Airtable<br/>Backlog)]
+  A -->|webhook + clé secrète| N[n8n<br/>qualification]
+  N -->|relit la fiche| T
+  N -->|embedding, AI Act| O
+  N <-->|match_radar, seuil 0,80| S[(Supabase<br/>pgvector)]
+  N -->|doublon, score, risque| T
+  A <-->|comptes| S
+  PI[Pilote] -->|backlog, Kanban, pilotage| A
+```
 
-Les valeurs estimées par l’assistant sont marquées « (à confirmer) ». Un cas proche du Backlog est signalé
-pendant la conversation, par le modèle et par une comparaison de mots indépendante du modèle.
-« Créer la fiche » enregistre tout dans Airtable (`prd`, `mesure_valeur`, `north_star`, `porteur_id`,
-`porteur_email`), puis appelle n8n.
+## Documentation
 
-## Qualification par n8n
+| Document | Contenu |
+| --- | --- |
+| [docs/installation.md](docs/installation.md) | Installer et déployer pas à pas : Supabase, Airtable, OpenAI, n8n, Vercel |
+| [docs/architecture.md](docs/architecture.md) | Flux, modèle de données, sécurité, garde-fous de l’IA, choix techniques |
+| [docs/guide-utilisateur.md](docs/guide-utilisateur.md) | Utiliser Radar en tant que porteur ou pilote |
+| [docs/difficultes.md](docs/difficultes.md) | Difficultés rencontrées pendant le projet et solutions retenues |
+| [presentation/Radar-PRD.html](presentation/Radar-PRD.html) | PRD complet (à ouvrir dans un navigateur après téléchargement) |
+| [presentation/Radar-presentation.html](presentation/Radar-presentation.html) | Présentation de la soutenance : ← → pour avancer, N notes, F plein écran, A animations |
 
-Importer `n8n/Radar-app-qualification-n8n-workflow.json` dans n8n. Identifiants attendus : `Radar app webhook`
-(*Header Auth*, en-tête `X-Radar-Key`), `Airtable PAT (Yamuto)` (*Header Auth* ; l’identifiant Airtable OAuth2 refuse
-les nœuds HTTP), `OpenAI account` (*OpenAI*) et `Supabase Radar` (*Supabase API*, projet `cugbulziwporqrdhptfl`).
-**Après un import ou un copier-coller, vérifier le champ *Path* du webhook** : n8n le remplace par un identifiant
-aléatoire ; il doit valoir `radar-app-idee`. Publier, puis renseigner `N8N_WEBHOOK_URL`, `N8N_WEBHOOK_HEADER` et
-`N8N_WEBHOOK_SECRET` dans Vercel. Le workflow relit la fiche dans Airtable, cherche les voisins dans `radar_index` (`match_radar`, seuil
-0,80, calibré sur les 30 cas de test), propose le pré-classement IA Act indicatif, met à jour la fiche (`traitement` = Traité) et l’indexe.
-L’index doit avoir été rempli une première fois avec le workflow d’indexation initiale.
-
-## RGPD
-
-- Minimisation : e-mail et identifiant de compte uniquement ; conversations non conservées ; à OpenAI ne sont
-  transmis que le texte de la conversation et les titres du Backlog.
-- Pages « Données personnelles » (finalités, base légale, durées, sous-traitants, transferts, droits) et
-  « Mentions légales » ; seulement des cookies de session (pas de bandeau nécessaire).
-- « Mon compte » : export JSON des données (accès et portabilité) et suppression du compte (fiches anonymisées,
-  ou supprimées si encore au statut « Idée »).
-
-## Accessibilité (RGAA 4.1)
-
-Titre unique par page, lien d’évitement, zones principales, hiérarchie de titres, étiquettes visibles et aides
-associées, messages annoncés et focalisés, contrastes vérifiés (au moins 5,8:1 pour le texte), cibles de 44 px,
-statuts jamais signalés par la seule couleur, alternative clavier au glisser-déposer du Kanban, respect de
-« réduire les animations ». Déclaration d’accessibilité : **non conforme** tant qu’aucun audit n’a été réalisé.
-
-## Lancer en local
+## Démarrage rapide
 
 ```bash
 npm install
-cp .env.example .env.local   # puis remplir
-npm run dev
+cp .env.example .env.local   # puis remplir les variables (voir docs/installation.md)
+npm run dev                  # http://localhost:3000
 ```
+
+Sans `OPENAI_API_KEY`, l’assistant est désactivé ; sans `N8N_WEBHOOK_URL`, les fiches sont créées sans
+qualification automatique.
+
+## Structure du dépôt
+
+```text
+app/                 pages et server actions (App Router)
+  actions.ts         toutes les actions serveur (dépôt, statut, actions groupées, import…)
+  backlog/           backlog du pilote, export CSV
+  pilotage/          tableau de bord d’indicateurs
+  idees/nouvelle/    conversation avec l’assistant
+  fiches/[recId]/    détail d’une fiche
+  kanban/ import/ compte/ auth/   autres écrans
+components/          composants d’interface (chat, sélection multiple, formulaires…)
+lib/                 accès Airtable, assistant OpenAI, appel n8n, authentification, types
+n8n/                 exports des workflows (qualification, indexation initiale)
+supabase/            script SQL de l’index vectoriel
+presentation/        PRD et présentation (HTML)
+docs/                documentation
+```
+
+## RGPD et accessibilité
+
+- **RGPD** : données minimales (e-mail et identifiant de compte) ; conversations non conservées ; seuls le texte
+  de la conversation et les titres du backlog partent chez OpenAI ; pages « Données personnelles » et « Mentions
+  légales » ; export JSON et suppression du compte depuis « Mon compte » ; cookies de session uniquement.
+- **Accessibilité (RGAA 4.1)** : lien d’évitement, hiérarchie de titres, étiquettes visibles, contrastes d’au
+  moins 5,8:1, cibles de 44 px, statuts jamais signalés par la seule couleur, alternative clavier au glisser-déposer
+  du Kanban, respect de « réduire les animations ». Déclaration : **non conforme** tant qu’aucun audit n’a été
+  réalisé.
+
+## Limites connues
+
+- Seuil de similarité (0,80) calibré sur 30 cas fictifs seulement.
+- Le classement AI Act peut varier d’un passage à l’autre sur les cas limites : il reste à valider par un humain.
+- L’essai n8n Cloud est limité dans le temps ; les workflows sont exportés dans `n8n/`.
