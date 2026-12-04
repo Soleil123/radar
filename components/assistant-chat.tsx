@@ -165,6 +165,21 @@ export function AssistantChat({ limite }: { limite: number }) {
     });
   }
 
+  function rediger() {
+    if (enCours || creation) return;
+    setErreur(null);
+    start(async () => {
+      const r = await chatAction(messages, fiche, true);
+      if (!r.ok) {
+        setErreur(r.message);
+        return;
+      }
+      setMessages((m) => [...m, { role: "assistant", content: r.tour.reponse }]);
+      setFiche(r.tour.complet ? r.tour.fiche : null);
+      if (!r.tour.complet) setErreur("La fiche n’a pas pu être rédigée : réessayez ou précisez votre idée.");
+    });
+  }
+
   function creer() {
     if (!fiche) return;
     setErreur(null);
@@ -238,6 +253,11 @@ export function AssistantChat({ limite }: { limite: number }) {
         />
         <div className="actions">
           <button type="submit" disabled={bloque || !saisie.trim()}>Envoyer</button>
+          {!fiche && nbPorteur >= 3 && (
+            <button type="button" className="secondaire" onClick={rediger} disabled={enCours || creation}>
+              Rédiger la fiche maintenant
+            </button>
+          )}
           <button type="button" className="secondaire" onClick={recommencer} disabled={enCours || creation}>Recommencer</button>
           <span id="compteur" className="muted">{nbPorteur} message(s) sur {limite}</span>
         </div>

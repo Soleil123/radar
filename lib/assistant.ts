@@ -133,39 +133,39 @@ Dès que le problème est connu, compare-le à cette liste. Si l'idée porte sur
 
 Sortie : toujours le JSON demandé.
 - Tant qu'il manque des informations : complet = false, fiche = null, reponse = ta prochaine question.
-- Quand tu as assez d'éléments : complet = true, fiche entièrement remplie (titre de 4 à 10 mots ; description de 2 à 4 phrases ; champs concis, une à trois phrases ; listes de 3 à 5 éléments), et reponse = UNE phrase courte invitant à relire le PRD affiché à l'écran puis à cliquer sur « Créer la fiche » ou à écrire une correction. Ne recopie pas la fiche dans reponse.
+- Quand tu as assez d'éléments : complet = true, fiche entièrement remplie (titre de 4 à 10 mots ; description de 2 à 4 phrases ; champs concis, une à trois phrases ; listes de 3 à 5 éléments), et reponse = UNE phrase courte invitant à relire le PRD affiché à l'écran puis à cliquer sur « Créer la fiche » ou à écrire une correction. Ne recopie pas la fiche dans reponse. N’écris jamais « voici le PRD » ou « voici la fiche » avec complet = false : dès que tu annonces la fiche, complet doit être true et la fiche remplie. Après 6 réponses du porteur, rédige la fiche même incomplète, avec « (à confirmer) ».
 - Si le porteur demande une correction après le récapitulatif, applique-la et renvoie complet = true avec la fiche mise à jour.`;
 }
 
 export const PHRASE_RECAP =
   "Votre fiche est prête : relisez-la ci-dessous, puis cliquez sur « Créer la fiche » ou écrivez ce qu’il faut corriger.";
 
-export async function tourAssistant(
-  messages: MessageChat[],
-  casExistants: { id: string; titre: string }[],
-  ficheCourante?: FicheProposee | null,
-): Promise<TourAssistant> {
-  const key = process.env.OPENAI_API_KEY;
-  if (!key) throw new Error("Assistant non configuré : clé OpenAI absente.");
+const FORCER =
+  "Consigne prioritaire : rédige MAINTENANT la fiche. Renvoie complet = true et la fiche entièrement remplie " +
+  "(PRD et mesure de la valeur) avec les informations déjà données ; estime ce qui manque en ajoutant « (à confirmer) ». " +
+  "Ne pose plus de question. reponse = une phrase courte invitant à relire la fiche affichée.";
 
+/** Le modèle annonce la fiche (« voici le PRD… ») sans la fournir : on le relance. */
+const ANNONCE_RE = /\b(voici|ci-dessous)\b|r[ée]capitulatif|nous avons [ée]labor[ée]/i;
+const annonce = (r: string) => ANNONCE_RE.test(r) && !/\?\s*$/.test(r.trim());
+
+async function appelModele(
+  key: string,
+  systeme: { role: "system"; content: string }[],
+  messages: MessageChat[],
+): Promise<TourAssistant> {
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: process.env.OPENAI_MODEL || "gpt-4o-mini",
       temperature: 0.3,
-      max_tokens: 3000,
+      max_tokens: 3500,
       response_format: {
         type: "json_schema",
         json_schema: { name: "tour_assistant_radar", strict: true, schema: SCHEMA },
       },
-      messages: [
-        { role: "system", content: consignes(casExistants) },
-        ...(ficheCourante
-          ? [{ role: "system", content: "Fiche actuellement affichée au porteur (à reprendre et corriger si demandé) : " + JSON.stringify(ficheCourante).slice(0, 8000) }]
-          : []),
-        ...messages,
-      ],
+      messages: [...systeme, ...messages],
     }),
     signal: AbortSignal.timeout(55_000),
     cache: "no-store",
@@ -181,7 +181,39 @@ export async function tourAssistant(
     throw new Error("Réponse de l’assistant illisible. Réessayez.");
   }
   if (typeof tour.reponse !== "string") throw new Error("Réponse de l’assistant incomplète.");
-  if (!tour.complet) tour.fiche = null;
+  if (!tour.complet || !tour.fiche) {
+    tour.complet = false;
+    tour.fiche = null;
+  }
+  return tour;
+}
+
+export async function tourAssistant(
+  messages: MessageChat[],
+  casExistants: { id: string; titre: string }[],
+  ficheCourante?: FicheProposee | null,
+  forcer = false,
+): Promise<TourAssistant> {
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) throw new Error("Assistant non configuré : clé OpenAI absente.");
+
+  const systeme: { role: "system"; content: string }[] = [{ role: "system", content: consignes(casExistants) }];
+  if (ficheCourante)
+    systeme.push({
+      role: "system",
+      content: "Fiche actuellement affichée au porteur (à reprendre et corriger si demandé) : " + JSON.stringify(ficheCourante).slice(0, 8000),
+    });
+  const nbPorteur = messages.filter((m) => m.role === "user").length;
+  if (forcer) systeme.push({ role: "system", content: FORCER });
+
+  let tour = await appelModele(key, systeme, messages);
+  // Filet de sécurité : fiche annoncée mais absente, ou conversation déjà longue → on exige la fiche.
+  if (!tour.complet && !forcer && (annonce(tour.reponse) || nbPorteur >= 8)) {
+    tour = await appelModele(key, [...systeme, { role: "system", content: FORCER }], messages);
+  }
+  if (!tour.complet && annonce(tour.reponse)) {
+    tour.reponse = "Je n’ai pas réussi à générer la fiche. Cliquez sur « Rédiger la fiche maintenant » ou précisez votre idée.";
+  }
   // La fiche s'affiche dans un panneau dédié : la bulle de conversation reste courte.
   if (tour.complet && (tour.reponse.length > 280 || /\n\s*[-•]/.test(tour.reponse))) tour.reponse = PHRASE_RECAP;
   if (tour.fiche) {
